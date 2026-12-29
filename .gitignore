@@ -1,0 +1,31 @@
+# Local builds, captures, test logs and generated guide
+/artifacts/
+/out/
+/bin/
+/obj/
+/使用说明.html
+/SHA256SUMS.txt
+*.exe
+*.pdb
+*.zip
+*.mp4
+*.wav
+*.log
+*.tmp
+*.pyc
+__pycache__/
+
+# Machine-local files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.pfx
+*.key
+*.pem
+settings.xml
+.env*
+Thumbs.db
+Desktop.ini
+.DS_Store
