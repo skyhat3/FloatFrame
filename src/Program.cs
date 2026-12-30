@@ -16,8 +16,8 @@ using Icon=System.Drawing.Icon;
 [assembly:AssemblyTitle("浮帧")]
 [assembly:AssemblyDescription("浮帧 · 桌面贴图、截图标注与录屏")]
 [assembly:AssemblyProduct("FloatFrame")]
-[assembly:AssemblyVersion("1.2.0.0")]
-[assembly:AssemblyFileVersion("1.2.0.0")]
+[assembly:AssemblyVersion("1.3.0.0")]
+[assembly:AssemblyFileVersion("1.3.0.0")]
 
 namespace FloatFrame
 {

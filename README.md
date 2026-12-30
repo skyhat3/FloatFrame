@@ -1,7 +1,7 @@
 <h1 align="center">浮帧 · FloatFrame</h1>
 <p align="center">把截图贴在其他窗口上，边看边做。也可以标注、提取文字或录制 MP4。</p>
 <p align="center">
-  <a href="https://github.com/skyhat3/FloatFrame/releases/download/v1.2.0/FloatFrame-1.2-win-x64.zip"><strong>下载 Windows x64 便携版</strong></a>
+  <a href="https://github.com/skyhat3/FloatFrame/releases/download/v1.3.0/FloatFrame-1.3-win-x64.zip"><strong>下载 Windows x64 便携版</strong></a>
   · <a href="https://github.com/skyhat3/FloatFrame/releases/latest">版本说明与校验值</a>
   · <a href="#从源码构建">从源码构建</a>
 </p>
@@ -110,7 +110,7 @@
 - `-Release` 从隔离文件夹启动成品副本，检查快捷键可注册性、设置、系统托盘、单实例和正常退出。请先关闭正在使用的浮帧。已被其他程序注册的默认组合会使这项环境检查失败。
 - `-Video` 仅在验证时使用 Python 的 OpenCV、NumPy 和 imageio-ffmpeg，独立解码测试视频并检查画面方向、运动、静音、时长和控制条排除。AAC 以合成测试信号验证，不代替真实声卡或麦克风实录。
 - 测试日志为 `artifacts\validation.txt`，临时测试文件和配图位于 `artifacts\checks`。构建后运行 `.\package.ps1` 即可生成便携包、离线说明和源码压缩包。说明默认使用仓库内的示例图，不会收集本机桌面画面。打包前请先将已有同名 ZIP 另存。
-- 发布版未经代码签名。在 PowerShell 中执行 `Get-FileHash .\FloatFrame-1.2-win-x64.zip -Algorithm SHA256`，与 Release 中的 SHA256SUMS.txt 比对后再使用。
+- 发布版未经代码签名。在 PowerShell 中执行 `Get-FileHash .\FloatFrame-1.3-win-x64.zip -Algorithm SHA256`，与 Release 中的 SHA256SUMS.txt 比对后再使用。
 
 ## 系统接口参考
 
