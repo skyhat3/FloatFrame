@@ -29,7 +29,7 @@ function Make-Zip([string]$name,[string[]]$files) {
             [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,(Source-Path $item),$item.Replace('\','/'),[IO.Compression.CompressionLevel]::Optimal)
         }
     } finally { $zip.Dispose() }
-    $verify=[IO.Compression.ZipFile]::OpenRead($path)
+    $verify=[IO.Compression.ZipFile]::Open($path,[IO.Compression.ZipArchiveMode]::Read,$utf8)
     $sha=[Security.Cryptography.SHA256]::Create()
     try {
         if ($files.Count -ne $verify.Entries.Count) { throw "Wrong entry count: $name" }
