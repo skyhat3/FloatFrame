@@ -6,31 +6,31 @@
 <title>浮帧 · 使用指南</title>
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:light;--ink:#20223b;--sub:#59617b;--purple:#5547d7;--line:#e1e3f1}
-body{margin:0;background:#f4f5fb;color:var(--ink);font:16px/1.8 "Segoe UI","Microsoft YaHei UI",sans-serif}
+:root{color-scheme:light;--ink:#1d1d1f;--sub:#6e6e73;--accent:#007aff;--line:#e5e5ea}
+body{margin:0;background:#f5f5f7;color:var(--ink);font:16px/1.8 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI",sans-serif}
 main,header,footer{max-width:960px;margin:auto;padding:0 30px}
 header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
 header{height:84px;font-size:21px;font-weight:750}
 header span{display:flex;align-items:center;gap:10px}
 small{font-weight:500;color:var(--sub);font-size:14px}
 section{background:#fff;margin:0 0 22px;padding:32px 38px;border:1px solid var(--line);border-radius:22px}
-.hero{display:grid;align-items:center;grid-template-columns:1fr 53%;gap:12px;padding:28px 14px 28px 38px;background:linear-gradient(125deg,#5143db,#7e72fa);color:#fff;border:none}
-.hero p{color:#f3f2ff;line-height:1.7;max-width:380px}
-.hero .eyebrow{color:#ddd9ff;margin-bottom:8px;font-size:14px;font-weight:600}
-.hero kbd{border:none;background:white;color:#4135b4;font-size:18px;padding:3px 10px;box-shadow:0 3px #37289855}
+.hero{display:grid;align-items:center;grid-template-columns:1fr 53%;gap:12px;padding:28px 14px 28px 38px;background:linear-gradient(135deg,#0060d1,#007aff 55%,#2d9bff);color:#fff;border:none}
+.hero p{color:#eef5ff;line-height:1.7;max-width:380px}
+.hero .eyebrow{color:#d8eaff;margin-bottom:8px;font-size:14px;font-weight:600}
+.hero kbd{border:none;background:white;color:#005ec4;font-size:18px;padding:3px 10px;box-shadow:0 3px #003e8555}
 img{display:block;max-width:100%;height:auto}.hero img{width:100%}
 h1,h2,h3{line-height:1.4;margin:0}
 h1{font-size:clamp(26px,3vw,35px);letter-spacing:-.6px}
 h2{font-size:23px;margin-bottom:14px}
 h3{font-size:17px;margin:15px 0 4px}
 p{margin:8px 0;color:var(--sub)}
-a{color:var(--purple);text-decoration:none}
+a{color:var(--accent);text-decoration:none}
 strong{color:var(--ink)}
-kbd{font:600 14px/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif;color:#3f4368;background:#f6f6fd;border:1px solid #e0e1f0;border-bottom:2px solid #c9cbe1;border-radius:6px;padding:1px 6px;white-space:nowrap;display:inline-block}
+kbd{font:600 14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei UI",sans-serif;color:#1d1d1f;background:#f5f5f7;border:1px solid #d1d1d6;border-bottom:2px solid #c7c7cc;border-radius:6px;padding:1px 6px;white-space:nowrap;display:inline-block}
 .keys{margin:20px 0 18px;display:flex;align-items:center;gap:8px;font-weight:bold;flex-wrap:wrap}
 .duo{display:grid;gap:22px;grid-template-columns:1fr 1fr;margin-top:14px}
 .duo p{font-size:15px}
-.note{font-size:15px;background:#f2f1ff;border-radius:12px;margin-top:16px;padding:12px 18px;color:#4c4782}
+.note{font-size:15px;background:#eef5ff;border:1px solid #d5e6ff;border-radius:12px;margin-top:16px;padding:12px 18px;color:#004ea2}
 .shot{border-radius:14px;margin:20px 0 0;width:100%;border:1px solid var(--line)}
 .huds{display:flex;justify-content:space-evenly;align-items:center;flex-wrap:wrap;text-align:center;gap:14px;margin:20px 0}
 .huds img{border-radius:13px;margin:0 auto 4px}
@@ -49,7 +49,7 @@ td:first-child{width:45%}td{font-size:14px}kbd{font-size:13px}
 @media print{body{background:#fff}section{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style></head>
 <body><header id="top">
-<span><svg width="33" height="33" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#6154e8"/><path d="M7 17V8h10m8 7v9H15" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="11" y="11" width="10" height="10" fill="white" rx="2.7"/><circle cx="23" cy="7" r="2.6" fill="#ffcc89"/></svg>浮帧 <small>FloatFrame</small></span>
+<span><svg width="33" height="33" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="ff" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2d9bff"/><stop offset="55%" stop-color="#007aff"/><stop offset="100%" stop-color="#0060d1"/></linearGradient></defs><rect width="32" height="32" rx="8.5" fill="url(#ff)"/><path d="M6.8 17.2V9.8Q6.8 7.4 9.2 7.4h7.6M25.2 14.8v7.4q0 2.4-2.4 2.4h-7.6" stroke="white" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="11.25" y="11.25" width="9.5" height="9.5" fill="white" rx="2.6"/><circle cx="23" cy="7.6" r="2.4" fill="#ffd166"/></svg>浮帧 <small>FloatFrame</small></span>
 <small>使用指南 · 1.2</small></header>
 <main>
 <section class="hero">
@@ -62,8 +62,8 @@ td:first-child{width:45%}td{font-size:14px}kbd{font-size:13px}
 <img src="{{home}}" alt="浮帧新版主面板：截图和录屏"></section>
 <section>
 <h2>一张截图，随时置顶</h2>
-<p>框选后点击图片旁的紫色「置顶」按钮，或直接按 P。按钮会避开图片和工具栏；靠近屏幕边缘时自动换边，全屏时显示在工具栏内。标注内容也会一起留在浮窗中。</p>
-<img class="shot" src="{{side-live}}" alt="选区右下方的紫色置顶按钮，不遮挡画面">
+<p>框选后点击图片旁的蓝色「置顶」按钮，或直接按 P。按钮会避开图片和工具栏；靠近屏幕边缘时自动换边，全屏时显示在工具栏内。标注内容也会一起留在浮窗中。</p>
+<img class="shot" src="{{side-live}}" alt="选区右下方的蓝色置顶按钮，不遮挡画面">
 <div class="duo">
 <div><h3>已经按了复制或保存？</h3>
 <p>右下角会出现 5 秒预览。鼠标移上去可延长显示，点击缩略图或「置顶」即可浮窗显示原图，不会重新截屏或覆盖剪贴板。可在「设置 → 常规」关闭预览。</p></div>

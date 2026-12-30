@@ -26,7 +26,7 @@ namespace FloatFrame
                 on && Startup.Moved?"保存后将改用当前程序。":
                 "登录 Windows 后仅显示托盘图标，不弹出主窗口。");
             label.ToolTip=moved?Startup.Target:label.Text;
-            label.Foreground=Color(Startup.Error!=null?"#BC374D":moved?"#9B6207":"#74788E");
+            label.Foreground=Startup.Error!=null?Res("DangerText"):moved?Res("WarningText"):Res("LabelSecondary");
         }
         internal void CommitSettings(Action save)
         {
@@ -38,6 +38,9 @@ namespace FloatFrame
         void BindSettings()
         {
             Bind("GeneralTab",()=>Tab(0)); Bind("MovieTab",()=>Tab(1)); Bind("KeysTab",()=>Tab(2));
+            Bind("ThemeSystem",()=>PickTheme("system"));
+            Bind("ThemeLight",()=>PickTheme("light"));
+            Bind("ThemeDark",()=>PickTheme("dark"));
             Bind("Browse",delegate {
                 using(var dlg=new WF.FolderBrowserDialog { SelectedPath=draft.Folder,Description="选择浮帧的截图和录屏保存位置" }) {
                     if(dlg.ShowDialog(new HandleOwner(Window))==WF.DialogResult.OK) {
@@ -45,7 +48,7 @@ namespace FloatFrame
                     }
                 }
             });
-            Bind("Reset",()=>{ CancelListen(); draft=new Prefs(); Fill(true); });
+            Bind("Reset",()=>{ CancelListen(); draft=new Prefs(); ApplyTheme(draft.Theme); Fill(true); });
             var start=Find<CheckBox>("AutoStart");
             start.Checked+=delegate { StartupHint(); };
             start.Unchecked+=delegate { StartupHint(); };
@@ -68,17 +71,25 @@ namespace FloatFrame
                 }
                 if (Save(draft)) Page("Home");
             });
-            foreach (int i in new[]{1,0,2,5,3,4}) {
-                int index=i;
-                var grid=new Grid { Height=49 };
-                var label=new TextBlock { Text=Prefs.Names[i],VerticalAlignment=VerticalAlignment.Center };
-                var button=new Button { Width=205,HorizontalAlignment=HorizontalAlignment.Right,
-                    Style=(Style)Window.FindResource("Option"),FontFamily=new FontFamily("Segoe UI, Microsoft YaHei UI"),
-                    FontWeight=FontWeights.SemiBold };
-                keyButtons[i]=button;
+            int[] keyOrder=new[]{1,0,2,5,3,4};
+            var keyRows=Find<StackPanel>("KeyRows");
+            for (int pos=0;pos<keyOrder.Length;pos++) {
+                int index=keyOrder[pos];
+                if (pos>0) {
+                    var sep=new Border { Style=(Style)Window.FindResource("InsetDivider") };
+                    keyRows.Children.Add(sep);
+                }
+                var grid=new Grid { Height=44, Margin=new Thickness(13,0,10,0) };
+                var label=new TextBlock { Text=Prefs.Names[index], FontSize=13, VerticalAlignment=VerticalAlignment.Center };
+                label.SetResourceReference(TextBlock.ForegroundProperty,"LabelPrimary");
+                var button=new Button { Width=188, Height=28, HorizontalAlignment=HorizontalAlignment.Right,
+                    Style=(Style)Window.FindResource("Option"),
+                    FontFamily=new FontFamily("Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI"),
+                    FontSize=12, FontWeight=FontWeights.SemiBold };
+                keyButtons[index]=button;
                 button.Click+=delegate { Listen(index); };
                 grid.Children.Add(label); grid.Children.Add(button);
-                Find<StackPanel>("KeyRows").Children.Add(grid);
+                keyRows.Children.Add(grid);
             }
         }
         sealed class HandleOwner : WF.IWin32Window
@@ -93,6 +104,40 @@ namespace FloatFrame
             Btn("FrameRate").Content=draft.Fps+" fps     ▾";
             Btn("Quality").Content=(draft.MaxEdge*9/16)+"p     ▾";
         }
+        void PickTheme(string mode)
+        {
+            draft.Theme=Theme.Normalize(mode);
+            ApplyTheme(draft.Theme);
+            UpdateThemeButtons();
+        }
+        void UpdateThemeButtons()
+        {
+            if (draft==null) return;
+            string currentMode=Theme.Normalize(draft.Theme);
+            string[] ids={"ThemeSystem","ThemeLight","ThemeDark"};
+            string[] vals={"system","light","dark"};
+            for (int i=0;i<ids.Length;i++) {
+                var b=Btn(ids[i]);
+                bool sel=currentMode==vals[i];
+                StyleSeg(b,sel);
+            }
+        }
+        void StyleSeg(Button b,bool selected)
+        {
+            if (selected) {
+                b.Background=Res("SegmentThumb");
+                b.BorderBrush=Res("SegmentThumbBorder");
+                b.Foreground=Res("LabelPrimary");
+                b.FontWeight=FontWeights.SemiBold;
+                b.Effect=(System.Windows.Media.Effects.Effect)Window.FindResource("SegmentShadow");
+            } else {
+                b.Background=Brushes.Transparent;
+                b.BorderBrush=Brushes.Transparent;
+                b.Foreground=Res("LabelSecondary");
+                b.FontWeight=FontWeights.Medium;
+                b.Effect=null;
+            }
+        }
         void Fill(bool reset=false)
         {
             relocate=false;
@@ -100,6 +145,7 @@ namespace FloatFrame
             start.IsEnabled=Startup.Error==null;
             start.IsChecked=!reset && Startup.Enabled;
             StartupHint();
+            UpdateThemeButtons();
             Label("FolderPath").Text=draft.Folder; Label("FolderPath").ToolTip=draft.Folder;
             Find<CheckBox>("AutoSave").IsChecked=draft.AutoSave;
             Find<CheckBox>("PinCopy").IsChecked=draft.PinCopy;
@@ -120,30 +166,31 @@ namespace FloatFrame
         internal void Tab(int tab)
         {
             CancelListen();
+            activeTab=tab;
             string[] tabs={"GeneralTab","MovieTab","KeysTab"};
             string[] panels={"General","Movie","KeysPanel"};
             for(int i=0;i<tabs.Length;i++) {
-                var b=Btn(tabs[i]); bool selected=tab==i;
-                b.Background=selected?Brushes.White:Brushes.Transparent;
-                b.Foreground=Color(selected?"#594ADA":"#696F88");
-                b.FontWeight=selected?FontWeights.Bold:FontWeights.Normal;
-                Visible(panels[i],selected);
+                StyleSeg(Btn(tabs[i]),tab==i);
+                Visible(panels[i],tab==i);
             }
         }
         void UpdateKeys()
         {
+            if (draft==null || conflicts==null) return;
             for(int i=0;i<keyButtons.Length;i++) {
+                if (keyButtons[i]==null) continue;
                 bool clash=conflicts[i] && current.HotKeys[i]==draft.HotKeys[i];
-                keyButtons[i].Content=keyIndex==i?"按下新组合…":Prefs.Caption(draft.HotKeys[i])+(clash?"  · 冲突":"");
-                keyButtons[i].Background=Color(keyIndex==i?"#6758EC":clash?"#FFEEEF":"#F4F5FB");
-                keyButtons[i].Foreground=Color(keyIndex==i?"#FFFFFF":clash?"#C0374E":"#454962");
+                keyButtons[i].Content=keyIndex==i?"按下新组合…":Prefs.Caption(draft.HotKeys[i])+(clash?" · 冲突":"");
+                keyButtons[i].Background=keyIndex==i?Res("Accent"):clash?Res("DangerSoft"):Res("SurfaceInput");
+                keyButtons[i].BorderBrush=keyIndex==i?Res("Accent"):clash?Res("DangerText"):Res("SurfaceCardBorder");
+                keyButtons[i].Foreground=keyIndex==i?Brushes.White:clash?Res("DangerText"):Res("LabelPrimary");
             }
             KeyTip(KeyInstructions,false);
         }
         void KeyTip(string value,bool warning)
         {
             Label("KeyTip").Text=value;
-            Label("KeyTip").Foreground=Color(warning?"#C0374E":"#797F97");
+            Label("KeyTip").Foreground=warning?Res("DangerText"):Res("LabelSecondary");
         }
         void Listen(int index)
         {
@@ -188,11 +235,17 @@ namespace FloatFrame
                 "录屏自动保存，截图默认只留在本次会话。退出前请保存需要的图片。剪贴板内容由系统管理。"
             };
             var stack=Find<StackPanel>("GuideBody");
+            var cardStyle=(Style)Window.FindResource("GroupCard");
             for(int i=0;i<titles.Length;i++) {
-                var title=new TextBlock { Text=titles[i],FontSize=14,FontWeight=FontWeights.Bold,Foreground=Color("#5549D6") };
-                var text=new TextBlock { Text=tips[i],Foreground=Color("#535971"),TextWrapping=TextWrapping.Wrap,FontSize=13,LineHeight=21,
-                    Margin=new Thickness(0,5,0,14) };
-                stack.Children.Add(title); stack.Children.Add(text);
+                var card=new Border { Style=cardStyle, Padding=new Thickness(14,11,14,11), Margin=new Thickness(0,0,0,9) };
+                var inner=new StackPanel();
+                var title=new TextBlock { Text=titles[i], FontSize=13, FontWeight=FontWeights.SemiBold };
+                title.SetResourceReference(TextBlock.ForegroundProperty,"Accent");
+                var text=new TextBlock { Text=tips[i], TextWrapping=TextWrapping.Wrap, FontSize=12.5, LineHeight=19.5, Margin=new Thickness(0,4,0,0) };
+                text.SetResourceReference(TextBlock.ForegroundProperty,"LabelSecondary");
+                inner.Children.Add(title); inner.Children.Add(text);
+                card.Child=inner;
+                stack.Children.Add(card);
             }
         }
     }

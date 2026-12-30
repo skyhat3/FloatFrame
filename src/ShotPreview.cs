@@ -30,23 +30,29 @@ namespace FloatFrame
             Zoom=Math.Min(Zoom,Math.Max(.64f,(work.Width-12)/370f));
             Size=new Size(D(338),D(82));
             Location=Native.InBounds(work,new Rectangle(work.Right-Width-D(18),work.Bottom-Height-D(18),Width,Height)).Location;
-            Rounded(15);
+            Rounded(14);
             Text="浮帧 · 截图预览";
-            photo=new Rectangle(D(13),D(13),D(80),D(56));
+            photo=new Rectangle(D(12),D(12),D(82),D(58));
             PinButton=new Rectangle(D(216),D(22),D(78),D(38));
-            close=new Rectangle(D(300),D(24),D(33),D(34));
+            close=new Rectangle(D(302),D(27),D(28),D(28));
             thumb=new Bitmap(photo.Width,photo.Height);
             using(var g=Graphics.FromImage(thumb)) {
-                g.Clear(Color.FromArgb(239,241,249));
+                g.Clear(Art.CardThumbBg);
                 var source=entry.Image;
-                double scale=Math.Min(photo.Width/(double)source.Width,photo.Height/(double)source.Height);
+                double ratio=(source.Width/(double)source.Height)/(photo.Width/(double)photo.Height);
+                bool cover=ratio>=0.55 && ratio<=1.85;
+                double scale=cover
+                    ? Math.Max(photo.Width/(double)source.Width,photo.Height/(double)source.Height)
+                    : Math.Min(photo.Width/(double)source.Width,photo.Height/(double)source.Height);
                 int w=Math.Max(1,(int)Math.Round(source.Width*scale));
                 int h=Math.Max(1,(int)Math.Round(source.Height*scale));
+                int dx=(thumb.Width-w)/2;
+                int dy=cover?0:(thumb.Height-h)/2;
                 g.InterpolationMode=InterpolationMode.HighQualityBicubic;
                 g.PixelOffsetMode=PixelOffsetMode.Half;
                 using(var wrap=new System.Drawing.Imaging.ImageAttributes()) {
                     wrap.SetWrapMode(WrapMode.TileFlipXY);
-                    g.DrawImage(source,new Rectangle((thumb.Width-w)/2,(thumb.Height-h)/2,w,h),0,0,source.Width,source.Height,GraphicsUnit.Pixel,wrap);
+                    g.DrawImage(source,new Rectangle(dx,dy,w,h),0,0,source.Width,source.Height,GraphicsUnit.Pixel,wrap);
                 }
             }
             lifetime.Tick+=delegate { lifetime.Stop(); Close(); };
@@ -92,20 +98,23 @@ namespace FloatFrame
         protected override void OnPaint(PaintEventArgs e)
         {
             var g=e.Graphics;
-            g.Clear(Color.White);
             g.SmoothingMode=SmoothingMode.AntiAlias;
+            g.Clear(Art.CardBg);
             var before=g.Save();
             using(var clip=Art.Round(photo,D(8))) g.SetClip(clip,CombineMode.Intersect);
             g.DrawImageUnscaled(thumb,photo.Location);
             g.Restore(before);
-            Art.Edge(g,photo,D(8),Color.FromArgb(29,48,50,93),1);
-            Art.Text(g,status,new Rectangle(D(107),D(16),D(106),D(25)),Art.Ink,14*Zoom,true,false);
-            Art.Text(g,open==null?dimensions:"查看文件",new Rectangle(D(107),D(42),D(105),D(21)),
-                hover==3?Art.Violet:Color.FromArgb(114,119,144),12*Zoom,false,false);
-            Art.PinAction(g,PinButton,hover==1,false,Zoom,false);
-            if(hover==2) Art.Panel(g,close,D(8),Color.FromArgb(243,244,249));
-            Art.Icon(g,"close",Art.Center(close,D(16)),Color.FromArgb(117,121,144));
-            Art.Edge(g,new Rectangle(0,0,Width-1,Height-1),D(15),Color.FromArgb(218,220,235),1);
+            Art.Edge(g,photo,D(8),Art.CardBorder,1f);
+            Art.Text(g,status,new Rectangle(D(107),D(17),D(104),D(24)),Art.CardText,13.5f*Zoom,true,false);
+            Art.Text(g,open==null?dimensions:"查看文件",new Rectangle(D(107),D(42),D(104),D(20)),
+                hover==3?Art.AccentLight:Art.CardSubText,12f*Zoom,false,false);
+            // Draw slightly slimmer centered pill inside full PinButton hit-test area
+            var pillRect=new Rectangle(PinButton.X+D(2),PinButton.Y+D(3),PinButton.Width-D(4),PinButton.Height-D(6));
+            Art.PinAction(g,pillRect,hover==1,false,Zoom,false);
+            if(hover==2) using(var b=new SolidBrush(Art.CardHover)) g.FillEllipse(b,close);
+            Art.Icon(g,"close",Art.Center(close,D(14)),Art.CardSubText);
+            var outer=new RectangleF(0.8f,0.8f,Width-1.6f,Height-1.6f);
+            Art.Edge(g,outer,D(14)-0.8f,Art.CardBorder,1f);
         }
         protected override void Dispose(bool disposing)
         {

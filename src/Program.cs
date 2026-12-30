@@ -92,7 +92,7 @@ namespace FloatFrame
             keyWindow=new WindowInteropHelper(home.Window).EnsureHandle();
             hwnd=HwndSource.FromHwnd(keyWindow);
             hwnd.AddHook(Hook);
-            trayMenu=new WF.ContextMenuStrip { ShowImageMargin=false };
+            trayMenu=new WF.ContextMenuStrip { ShowImageMargin=true, Font=Art.Font(13), Renderer=new AppleMenuRenderer(), Padding=new WF.Padding(2,4,2,4) };
             trayMenu.Opening+=delegate { FillTray(); };
             tray=new WF.NotifyIcon { Text="浮帧 · 截图与录屏", Icon=icon,ContextMenuStrip=trayMenu };
             tray.MouseClick+=delegate(object sender,WF.MouseEventArgs e) { if(e.Button==WF.MouseButtons.Left) Post(()=>CommandFor("home")); };
@@ -110,6 +110,12 @@ namespace FloatFrame
             SystemEvents.SessionSwitch+=SessionChange;
             SystemEvents.DisplaySettingsChanged+=DisplayChange;
             SystemEvents.PowerModeChanged+=PowerChange;
+            SystemEvents.UserPreferenceChanged+=ThemeChange;
+        }
+        void ThemeChange(object sender,UserPreferenceChangedEventArgs e)
+        {
+            if (e.Category==UserPreferenceCategory.General && cfg.Theme=="system")
+                Post(()=>home.ApplyTheme("system"));
         }
         void SessionChange(object sender,SessionSwitchEventArgs e)
         {
@@ -178,7 +184,7 @@ namespace FloatFrame
             }
             try { home.CommitSettings(()=>draft.Save(prefsFile)); }
             catch(Exception ex) { SetKeys(cfg); home.Tab(0); Notice("无法保存设置",ex.Message,true); return false; }
-            cfg=draft.Copy(); home.Refresh(cfg,failed); RefreshState();
+            cfg=draft.Copy(); home.Refresh(cfg,failed); home.ApplyTheme(cfg.Theme); RefreshState();
             Notice("设置已保存");
             return true;
         }
@@ -315,6 +321,7 @@ namespace FloatFrame
             SystemEvents.SessionSwitch-=SessionChange;
             SystemEvents.DisplaySettingsChanged-=DisplayChange;
             SystemEvents.PowerModeChanged-=PowerChange;
+            SystemEvents.UserPreferenceChanged-=ThemeChange;
             ClearKeys();
             if(!hwnd.IsDisposed) hwnd.RemoveHook(Hook);
             monitor.Stop();

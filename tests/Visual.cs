@@ -21,9 +21,19 @@ namespace FloatFrame
             using(var stream=File.Create(file)) enc.Save(stream);
             Assert(new FileInfo(file).Length>10000,"Rendered "+file);
         }
+        static void RenderForm(System.Windows.Forms.Form form,string file)
+        {
+            var handle=form.Handle;
+            if (handle==IntPtr.Zero) throw new Exception("No handle for "+file);
+            using(var bmp=new System.Drawing.Bitmap(form.Width,form.Height)) {
+                form.DrawToBitmap(bmp,new System.Drawing.Rectangle(0,0,form.Width,form.Height));
+                bmp.Save(file,System.Drawing.Imaging.ImageFormat.Png);
+            }
+            Assert(new FileInfo(file).Length>1500,"Rendered "+file);
+        }
         static void Visual()
         {
-            var prefs=new Prefs { Folder=@"D:\Pictures\浮帧" };
+            var prefs=new Prefs { Folder=@"D:\Pictures\浮帧", Theme="light" };
             var ui=new Dashboard(prefs,null);
             ui.Startup=new StartupLink(Path.Combine(Environment.CurrentDirectory,"sample-startup"),typeof(Checks).Assembly.Location);
             ui.Run=s=>Console.WriteLine("Operation "+s);
@@ -53,7 +63,8 @@ namespace FloatFrame
                 using(var pic=Board.Snapshot())
                 using(var ticket=pic.Clone(Board.Ticket,pic.PixelFormat))
                 using(var scene=pic.Clone(new System.Drawing.Rectangle(481,115,429,320),pic.PixelFormat)) {
-                    ui.SetRecent(new[]{new Entry(scene),new Entry(pic,"test.mp4","00:02"),new Entry(ticket),new Entry(pic)});
+                    var previewEntry=new Entry(scene);
+                    ui.SetRecent(new[]{previewEntry,new Entry(pic,"test.mp4","00:02"),new Entry(ticket),new Entry(pic)});
                     ui.State(3,false,false,false);
                     Render(ui,"history.png");
                     Assert(ui.Window.Height==416 && ui.Find<Grid>("History").Visibility==Visibility.Visible,"History expands when populated");
@@ -71,8 +82,33 @@ namespace FloatFrame
                     Assert(ui.Window.Height==416 && grid.Visibility==Visibility.Visible,"Recent gallery can be expanded");
                     ui.SetRecent(new Entry[0]);
                     Assert(ui.Window.Height==262 && ui.Find<Grid>("History").Visibility==Visibility.Collapsed,"Clearing history restores compact height");
+                    // Offline floating surface samples
+                    Theme.SetMode("light");
+                    using(var card=new ShotPreview(previewEntry,"截图已复制",new System.Drawing.Point(100,100),()=>{},null))
+                        RenderForm(card,"preview-sample-light.png");
+                    Theme.SetMode("dark");
+                    using(var card=new ShotPreview(previewEntry,"截图已复制",new System.Drawing.Point(100,100),()=>{},null))
+                        RenderForm(card,"preview-sample-dark.png");
+                    using(var toast=new Toast("已置顶贴图","滚轮缩放 · Ctrl + 滚轮调透明度",false,null))
+                        RenderForm(toast,"toast-sample.png");
+                    Theme.SetMode("light");
                 }
             }
+            // Live Dark Theme switching & Discard revert
+            ui.Configure(0);
+            ui.Btn("ThemeDark").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert(Theme.IsDark,"Clicking Dark previews dark theme");
+            Render(ui,"general-dark.png");
+            ui.Btn("Discard").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert(!Theme.IsDark,"Discard reverts previewed theme");
+            ui.Configure(0);
+            ui.Save=p=>{ ui.Refresh(p,new bool[p.HotKeys.Length]); return true; };
+            ui.Btn("ThemeDark").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            ui.Btn("SavePrefs").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert(Theme.IsDark,"Saving dark theme keeps dark active");
+            Render(ui,"home-dark.png");
+            ui.Configure(2);
+            Render(ui,"shortcuts-dark.png");
             ui.Closing=true;
             ui.Window.Close();
         }

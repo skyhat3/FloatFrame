@@ -21,6 +21,7 @@ namespace FloatFrame
         public string Folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),"浮帧");
         public bool AutoSave=false, PinCopy=true, Cursor=true, SystemSound=false, Mic=false;
         public bool Countdown=true, Magnifier=true, MinimizeOnClose=true, Preview=true;
+        public string Theme="system";
         public int Fps=24, MaxEdge=1920;
         public Keys[] HotKeys={Keys.Control|Keys.Alt|Keys.Q,Keys.Control|Keys.Oem3,
             Keys.Control|Keys.Alt|Keys.R,Keys.Control|Keys.Alt|Keys.V,Keys.Control|Keys.Alt|Keys.H,Keys.Control|Keys.Alt|Keys.P};
@@ -72,6 +73,7 @@ namespace FloatFrame
                 cfg.Countdown=(bool?)root.Element("Countdown")??true;
                 cfg.Magnifier=(bool?)root.Element("Magnifier")??true;
                 cfg.MinimizeOnClose=(bool?)root.Element("MinimizeOnClose")??true;
+                cfg.Theme=FloatFrame.Theme.Normalize((string)root.Element("Theme"));
                 int fps=(int?)root.Element("Fps")??24, edge=(int?)root.Element("MaxEdge")??1920;
                 if(new[]{15,24,30}.Contains(fps)) cfg.Fps=fps;
                 if(new[]{1280,1920,2560,3840}.Contains(edge)) cfg.MaxEdge=edge;
@@ -89,6 +91,7 @@ namespace FloatFrame
                 new XElement("Cursor",Cursor),new XElement("SystemSound",SystemSound),
                 new XElement("Mic",Mic),new XElement("Countdown",Countdown),
                 new XElement("Magnifier",Magnifier),new XElement("MinimizeOnClose",MinimizeOnClose),
+                new XElement("Theme",FloatFrame.Theme.Normalize(Theme)),
                 new XElement("Fps",Fps),new XElement("MaxEdge",MaxEdge));
             for(int i=0;i<HotKeys.Length;i++) root.Add(new XElement("Key"+i,(int)HotKeys[i]));
             Directory.CreateDirectory(Path.GetDirectoryName(path));

@@ -36,6 +36,13 @@ namespace FloatFrame
             Assert(!Prefs.Load(settings).Preview,"Preview preference persists");
             File.WriteAllText(settings,"<FloatFrame><Mic>invalid</Mic></FloatFrame>");
             Assert(!Prefs.Load(settings).Mic && !new Prefs().SystemSound && !new Prefs().AutoSave,"Corrupt config and defaults never opt into sound or autosave");
+            Assert(new Prefs().Theme=="system","Theme defaults to system");
+            var themed=new Prefs { Theme="dark" }; themed.Save(settings);
+            Assert(Prefs.Load(settings).Theme=="dark","Dark theme persists");
+            themed.Theme="light"; themed.Save(settings);
+            Assert(Prefs.Load(settings).Theme=="light","Light theme persists");
+            File.WriteAllText(settings,"<FloatFrame><Theme>neon-invalid</Theme></FloatFrame>");
+            Assert(Prefs.Load(settings).Theme=="system","Invalid theme falls back to system");
             Assert(Recorder.Display(TimeSpan.FromSeconds(69))=="01:09" && Recorder.Display(TimeSpan.FromSeconds(4500))=="01:15:00","Short and long timers");
             Assert(new RecordingOptions { Area=new Rectangle(-1920,0,1537,821) }.Output==new Size(1536,820),"Even H264 dimensions");
             Assert(new RecordingOptions { Area=new Rectangle(0,0,3840,2160) }.Output==new Size(1920,1080),"4K to 1080p bounds");

@@ -38,7 +38,7 @@ namespace FloatFrame
             Bounds=Native.InBounds(area,new Rectangle(pos,size));
             Cursor=Cursors.SizeAll;
             watch.Tick+=Watch;
-            menu=new ContextMenuStrip { ShowImageMargin=false, Font=Art.Font(13*Zoom) };
+            menu=new ContextMenuStrip { ShowImageMargin=true, Font=Art.Font(13*Zoom), Renderer=new AppleMenuRenderer(), Padding=new Padding(2,4,2,4) };
             menu.Opening+=delegate { FillMenu(); };
             ContextMenuStrip=menu;
         }
@@ -252,7 +252,8 @@ namespace FloatFrame
                 }
             }
             g.PixelOffsetMode=PixelOffsetMode.Default;
-            using(var p=new Pen(over?Art.Violet:Color.FromArgb(151,154,174))) g.DrawRectangle(p,0,0,Width-1,Height-1);
+            Color frame=over?Art.AccentLight:Color.FromArgb(46,0,0,0);
+            using(var p=new Pen(frame,1)) g.DrawRectangle(p,0,0,Width-1,Height-1);
         }
         protected override void OnVisibleChanged(EventArgs e)
         {
@@ -290,14 +291,14 @@ namespace FloatFrame
                 buttons.Add(new Cell(icons[i],tips[i],new Rectangle(x,D(4),D(32),D(32))));
                 x+=D(33);
             }
-            Size=new Size(x+D(5),D(40)); Rounded(10);
+            Size=new Size(x+D(5),D(40)); Rounded(12);
         }
         internal void Arrange()
         {
             if (IsDisposed) return;
             var fit=Screen.FromControl(pin).WorkingArea;
-            int x=pin.Left+(pin.Width-Width)/2,y=pin.Top-Height-D(5);
-            if (y<fit.Top) y=pin.Bottom+D(5);
+            int x=pin.Left+(pin.Width-Width)/2,y=pin.Top-Height-D(7);
+            if (y<fit.Top) y=pin.Bottom+D(7);
             if(y+Height>fit.Bottom) y=pin.Top+D(6);
             var pos=Native.InBounds(fit,new Rectangle(x,y,Width,Height)).Location;
             if (Location!=pos) Location=pos;
@@ -322,11 +323,12 @@ namespace FloatFrame
         }
         protected override void OnPaint(PaintEventArgs e)
         {
-            var g=e.Graphics; g.Clear(Art.Ink); g.SmoothingMode=SmoothingMode.AntiAlias;
+            var g=e.Graphics;
+            Art.CapsuleSurface(g,Width,Height,D(12),Art.HudSolid);
             string text=(pin.Alpha<.99?"α "+Math.Round(pin.Alpha*100):Math.Round(pin.Magnification*100).ToString())+"%";
-            Art.Text(g,text,new Rectangle(0,0,D(62),Height),Color.White,D(13),true,true,true);
-            using(var p=new Pen(Color.FromArgb(64,255,255,255))) g.DrawLine(p,D(62),D(11),D(62),D(29));
-            foreach(var c in buttons) c.Paint(g,hover==c.Id,Zoom,Art.Violet);
+            Art.Text(g,text,new Rectangle(0,0,D(62),Height),Color.White,D(12.5),true,true,true);
+            using(var p=new Pen(Color.FromArgb(46,255,255,255))) g.DrawLine(p,D(62),D(11),D(62),D(29));
+            foreach(var c in buttons) c.Paint(g,hover==c.Id,Zoom,Art.AccentLight);
         }
         protected override void Dispose(bool disposing)
         {

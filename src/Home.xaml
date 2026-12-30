@@ -2,15 +2,13 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="浮帧 · 截图与录屏" Width="508" Height="262" WindowStartupLocation="CenterScreen"
         WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent"
-        FontFamily="Microsoft YaHei UI" FontSize="14" Foreground="#202238"
+        FontFamily="Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI" FontSize="13.5" Foreground="{DynamicResource LabelPrimary}"
         UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="Grayscale"
         AllowDrop="True">
   <Window.Resources>
-    <SolidColorBrush x:Key="Purple" Color="#5F54E9"/>
-    <SolidColorBrush x:Key="Text" Color="#222439"/>
-    <SolidColorBrush x:Key="Soft" Color="#74788E"/>
+    <!-- Base Button -->
     <Style TargetType="Button">
-      <Setter Property="Foreground" Value="#50546C"/>
+      <Setter Property="Foreground" Value="{DynamicResource LabelPrimary}"/>
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="BorderThickness" Value="0"/>
       <Setter Property="BorderBrush" Value="Transparent"/>
@@ -24,353 +22,781 @@
         <Setter.Value>
           <ControlTemplate TargetType="Button">
             <Grid>
-              <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                      BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9"/>
-              <Border Name="hover" CornerRadius="9" Background="#116256EE" Opacity="0"/>
+              <Border Name="bg" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                      BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8"/>
+              <Border Name="hover" CornerRadius="8" Background="{DynamicResource SurfaceSubtleHover}" Opacity="0" IsHitTestVisible="False"/>
               <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                 VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
-              <Border Name="ring" CornerRadius="9" BorderBrush="#8C84FF" BorderThickness="1.5" Opacity="0" IsHitTestVisible="False"/>
+              <Border Name="ring" CornerRadius="8" BorderBrush="{DynamicResource FocusRing}" BorderThickness="1.5" Opacity="0" IsHitTestVisible="False"/>
             </Grid>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="hover" Property="Opacity" Value="1"/></Trigger>
-              <Trigger Property="IsPressed" Value="True"><Setter TargetName="hover" Property="Background" Value="#246256EE"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="hover" Property="Background" Value="{DynamicResource SurfaceSubtlePress}"/><Setter TargetName="hover" Property="Opacity" Value="1"/></Trigger>
               <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ring" Property="Opacity" Value="1"/></Trigger>
-              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".42"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.40"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
     </Style>
+
+    <!-- Titlebar Icon Button -->
     <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-      <Setter Property="Width" Value="33"/><Setter Property="Height" Value="33"/>
-      <Setter Property="Margin" Value="1,0"/><Setter Property="Foreground" Value="#636980"/>
-    </Style>
-    <Style x:Key="TinyMenu" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-      <Setter Property="Width" Value="30"/>
-      <Setter Property="Height" Value="40"/>
-      <Setter Property="Margin" Value="0,0,7,0"/>
-      <Setter Property="HorizontalAlignment" Value="Right"/>
-      <Setter Property="Template"><Setter.Value>
-        <ControlTemplate TargetType="Button">
-          <Border Name="surface" CornerRadius="9" Background="Transparent">
-            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-          </Border>
-          <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="surface" Property="Background" Value="#160E0D45"/></Trigger>
-            <Trigger Property="IsPressed" Value="True"><Setter TargetName="surface" Property="Background" Value="#250E0D45"/></Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="surface" Property="BorderBrush" Value="#A6A3FF"/><Setter TargetName="surface" Property="BorderThickness" Value="1"/></Trigger>
-          </ControlTemplate.Triggers>
-        </ControlTemplate>
-      </Setter.Value></Setter>
-    </Style>
-    <Style x:Key="Stroke" TargetType="Path">
-      <Setter Property="Stroke" Value="#565B72"/>
-      <Setter Property="StrokeThickness" Value="1.65"/>
-      <Setter Property="StrokeStartLineCap" Value="Round"/>
-      <Setter Property="StrokeEndLineCap" Value="Round"/>
-      <Setter Property="StrokeLineJoin" Value="Round"/>
-    </Style>
-    <Style x:Key="Body" TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/></Style>
-    <Style x:Key="Minor" TargetType="TextBlock" BasedOn="{StaticResource Body}">
-      <Setter Property="FontSize" Value="12"/><Setter Property="Foreground" Value="{StaticResource Soft}"/>
-    </Style>
-    <Style x:Key="Shortcut" TargetType="TextBlock">
-      <Setter Property="FontFamily" Value="Segoe UI, Microsoft YaHei UI"/>
-      <Setter Property="FontSize" Value="13"/><Setter Property="Foreground" Value="#696F88"/>
-      <Setter Property="FontWeight" Value="SemiBold"/>
-    </Style>
-    <Style x:Key="Action" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-      <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+      <Setter Property="Width" Value="28"/><Setter Property="Height" Value="28"/>
+      <Setter Property="Margin" Value="1,0"/>
+      <Setter Property="Foreground" Value="{DynamicResource IconMutedBrush}"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
             <Grid>
-              <Border Name="back" Background="{TemplateBinding Background}" CornerRadius="16"/>
-              <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
-              <Border Name="glow" CornerRadius="16" Background="White" Opacity="0" IsHitTestVisible="False"/>
-              <Border Name="focus" CornerRadius="16" BorderBrush="#AAD3FF" BorderThickness="2" Opacity="0" IsHitTestVisible="False"/>
+              <Border Name="hover" CornerRadius="7" Background="{DynamicResource SurfaceSubtleHover}" Opacity="0"/>
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              <Border Name="ring" CornerRadius="7" BorderBrush="{DynamicResource FocusRing}" BorderThickness="1.5" Opacity="0" IsHitTestVisible="False"/>
             </Grid>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="glow" Property="Opacity" Value="0.08"/></Trigger>
-              <Trigger Property="IsPressed" Value="True"><Setter TargetName="glow" Property="Background" Value="#272059"/><Setter TargetName="glow" Property="Opacity" Value=".11"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="hover" Property="Opacity" Value="1"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="hover" Property="Background" Value="{DynamicResource SurfaceSubtlePress}"/><Setter TargetName="hover" Property="Opacity" Value="1"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ring" Property="Opacity" Value="1"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.40"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Close Button with subtle Apple Red hover -->
+    <Style x:Key="CloseIconButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid>
+              <Border Name="hover" CornerRadius="7" Background="{DynamicResource CloseHoverBg}" Opacity="0"/>
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              <Border Name="ring" CornerRadius="7" BorderBrush="{DynamicResource FocusRing}" BorderThickness="1.5" Opacity="0" IsHitTestVisible="False"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="hover" Property="Opacity" Value="1"/>
+                <Setter Property="Foreground" Value="{DynamicResource CloseHoverFg}"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="hover" Property="Opacity" Value="0.8"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ring" Property="Opacity" Value="1"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Split Chevron Menu on Hero Cards -->
+    <Style x:Key="TinyMenu" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Width" Value="28"/>
+      <Setter Property="Height" Value="38"/>
+      <Setter Property="Margin" Value="0,0,7,0"/>
+      <Setter Property="HorizontalAlignment" Value="Right"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border Name="surface" CornerRadius="8" Background="Transparent">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="surface" Property="Background" Value="#22000000"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="surface" Property="Background" Value="#34000000"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="surface" Property="BorderBrush" Value="{DynamicResource FocusRing}"/><Setter TargetName="surface" Property="BorderThickness" Value="1.5"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.35"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Uniform Lucide 24x24 Stroke -->
+    <Style x:Key="Stroke" TargetType="Path">
+      <Setter Property="Stroke" Value="{DynamicResource IconBrush}"/>
+      <Setter Property="StrokeThickness" Value="1.75"/>
+      <Setter Property="StrokeStartLineCap" Value="Round"/>
+      <Setter Property="StrokeEndLineCap" Value="Round"/>
+      <Setter Property="StrokeLineJoin" Value="Round"/>
+    </Style>
+
+    <Style x:Key="Body" TargetType="TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Foreground" Value="{DynamicResource LabelPrimary}"/>
+    </Style>
+    <Style x:Key="Minor" TargetType="TextBlock" BasedOn="{StaticResource Body}">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="{DynamicResource LabelSecondary}"/>
+    </Style>
+    <Style x:Key="Shortcut" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI"/>
+      <Setter Property="FontSize" Value="11.5"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="Foreground" Value="{DynamicResource LabelSecondary}"/>
+    </Style>
+
+    <!-- Hero Action Card -->
+    <Style x:Key="Action" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid>
+              <Border Name="back" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                      BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="14"/>
+              <Border CornerRadius="13" Margin="1" BorderBrush="#24FFFFFF" BorderThickness="0,1,0,0" IsHitTestVisible="False"/>
+              <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+              <Border Name="glow" CornerRadius="14" Background="White" Opacity="0" IsHitTestVisible="False"/>
+              <Border Name="focus" CornerRadius="14" BorderBrush="{DynamicResource FocusRing}" BorderThickness="2" Opacity="0" IsHitTestVisible="False"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="glow" Property="Opacity" Value="0.09"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="glow" Property="Background" Value="#000000"/><Setter TargetName="glow" Property="Opacity" Value="0.10"/></Trigger>
               <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="focus" Property="Opacity" Value="1"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
     </Style>
+
+    <!-- Quick Strip Action Button -->
+    <Style x:Key="StripButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Height" Value="30"/>
+      <Setter Property="Margin" Value="3,0"/>
+      <Setter Property="Foreground" Value="{DynamicResource LabelPrimary}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid>
+              <Border Name="hover" CornerRadius="7" Background="{DynamicResource SurfaceSubtleHover}" Opacity="0"/>
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              <Border Name="ring" CornerRadius="7" BorderBrush="{DynamicResource FocusRing}" BorderThickness="1.5" Opacity="0" IsHitTestVisible="False"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="hover" Property="Opacity" Value="1"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="hover" Property="Background" Value="{DynamicResource SurfaceSubtlePress}"/><Setter TargetName="hover" Property="Opacity" Value="1"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ring" Property="Opacity" Value="1"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.40"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- macOS Sequoia Toggle Switch (synchronous triggers for instant rendering) -->
     <Style TargetType="CheckBox">
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
-      <Setter Property="Template"><Setter.Value>
-        <ControlTemplate TargetType="CheckBox">
-          <Grid Height="26" Background="Transparent">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-            <ContentPresenter VerticalAlignment="Center" TextElement.Foreground="#282C43"/>
-            <Border x:Name="track" Grid.Column="1" Background="#CFD2DE" CornerRadius="11" Width="37" Height="21" Margin="12,0,0,0">
-              <Ellipse x:Name="knob" Height="15" Width="15" Margin="3" Fill="White" HorizontalAlignment="Left"/>
-            </Border>
-          </Grid>
-          <ControlTemplate.Triggers>
-            <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="track" Property="Background" Value="#6558ED"/>
-              <Setter TargetName="knob" Property="HorizontalAlignment" Value="Right"/>
-            </Trigger>
-            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="track" Property="Opacity" Value=".85"/></Trigger>
-            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".52"/></Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="track" Property="BorderBrush" Value="#4036B2"/><Setter TargetName="track" Property="BorderThickness" Value="1"/></Trigger>
-          </ControlTemplate.Triggers>
-        </ControlTemplate>
-      </Setter.Value></Setter>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Foreground" Value="{DynamicResource LabelPrimary}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <Grid Height="32" Background="Transparent">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <ContentPresenter VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
+              <Border x:Name="track" Grid.Column="1" Background="{DynamicResource SwitchTrackOff}" CornerRadius="11" Width="38" Height="22" Margin="12,0,0,0">
+                <Ellipse x:Name="knob" Height="18" Width="18" Margin="2" Fill="White" HorizontalAlignment="Left">
+                  <Ellipse.Effect>
+                    <DropShadowEffect Color="#000000" BlurRadius="4" ShadowDepth="1" Direction="270" Opacity="0.22"/>
+                  </Ellipse.Effect>
+                </Ellipse>
+              </Border>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="track" Property="Background" Value="{DynamicResource SwitchTrackOn}"/>
+                <Setter TargetName="knob" Property="HorizontalAlignment" Value="Right"/>
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="track" Property="Opacity" Value="0.90"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="track" Property="BorderBrush" Value="{DynamicResource FocusRing}"/><Setter TargetName="track" Property="BorderThickness" Value="1.5"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
     </Style>
+
+    <!-- macOS Push Buttons -->
     <Style x:Key="Option" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-      <Setter Property="Padding" Value="12,0"/><Setter Property="Height" Value="34"/>
-      <Setter Property="Background" Value="#F3F4FA"/><Setter Property="FontSize" Value="13"/>
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="Height" Value="30"/>
+      <Setter Property="Background" Value="{DynamicResource SurfaceCard}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SurfaceCardBorder}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Foreground" Value="{DynamicResource LabelPrimary}"/>
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid>
+              <Border Name="bg" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                      BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="7"/>
+              <Border Name="hover" CornerRadius="7" Background="{DynamicResource SurfaceSubtleHover}" Opacity="0" IsHitTestVisible="False"/>
+              <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
+              <Border Name="ring" CornerRadius="7" BorderBrush="{DynamicResource FocusRing}" BorderThickness="1.5" Opacity="0" IsHitTestVisible="False"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="hover" Property="Opacity" Value="0.7"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="hover" Property="Background" Value="{DynamicResource SurfaceSubtlePress}"/><Setter TargetName="hover" Property="Opacity" Value="0.8"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ring" Property="Opacity" Value="1"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.40"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
     </Style>
+
     <Style x:Key="Confirm" TargetType="Button" BasedOn="{StaticResource Option}">
-      <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Background" Value="#6156E9"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Background" Value="{DynamicResource AccentGradient}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentCardBorder}"/>
       <Setter Property="Foreground" Value="White"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid>
+              <Border Name="bg" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                      BorderThickness="1" CornerRadius="7"/>
+              <Border Name="hover" CornerRadius="7" Background="White" Opacity="0" IsHitTestVisible="False"/>
+              <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
+              <Border Name="ring" CornerRadius="7" BorderBrush="{DynamicResource FocusRing}" BorderThickness="2" Opacity="0" IsHitTestVisible="False"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="hover" Property="Opacity" Value="0.12"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="hover" Property="Background" Value="Black"/><Setter TargetName="hover" Property="Opacity" Value="0.12"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ring" Property="Opacity" Value="1"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
     </Style>
-    <Style x:Key="Section" TargetType="TextBlock">
-      <Setter Property="Foreground" Value="#2A2D42"/><Setter Property="FontSize" Value="16"/>
-      <Setter Property="FontWeight" Value="Bold"/><Setter Property="VerticalAlignment" Value="Center"/>
+
+    <Style x:Key="Ghost" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Padding" Value="10,0"/>
+      <Setter Property="Height" Value="30"/>
+      <Setter Property="Foreground" Value="{DynamicResource LabelSecondary}"/>
+      <Setter Property="FontSize" Value="12.5"/>
+    </Style>
+
+    <!-- macOS Inset Grouped Card & Hairline Divider -->
+    <Style x:Key="GroupCard" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource SurfaceCard}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource SurfaceCardBorder}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="11"/>
+    </Style>
+
+    <Style x:Key="InsetDivider" TargetType="Border">
+      <Setter Property="Height" Value="1"/>
+      <Setter Property="Background" Value="{DynamicResource Separator}"/>
+      <Setter Property="Margin" Value="13,0,0,0"/>
+    </Style>
+
+    <!-- Segmented Control Item -->
+    <Style x:Key="SegButton" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Foreground" Value="{DynamicResource LabelSecondary}"/>
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid>
+              <Border Name="pill" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                      BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6.5"/>
+              <Border Name="hover" CornerRadius="6.5" Background="{DynamicResource SurfaceSubtleHover}" Opacity="0" IsHitTestVisible="False"/>
+              <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="hover" Property="Opacity" Value="0.5"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="hover" Property="Opacity" Value="0.8"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Apple-Style ContextMenu & MenuItem -->
+    <Style x:Key="AppleContextMenu" TargetType="ContextMenu">
+      <Setter Property="HasDropShadow" Value="True"/>
+      <Setter Property="OverridesDefaultStyle" Value="True"/>
+      <Setter Property="SnapsToDevicePixels" Value="True"/>
+      <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ContextMenu">
+            <Border Margin="8" CornerRadius="10" Background="{DynamicResource MenuBg}" BorderBrush="{DynamicResource MenuBorder}" BorderThickness="1" Padding="4">
+              <Border.Effect>
+                <DropShadowEffect Color="#000000" BlurRadius="18" ShadowDepth="5" Direction="270" Opacity="0.22"/>
+              </Border.Effect>
+              <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="AppleMenuItem" TargetType="MenuItem">
+      <Setter Property="OverridesDefaultStyle" Value="True"/>
+      <Setter Property="Foreground" Value="{DynamicResource LabelPrimary}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Padding" Value="10,6,16,6"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="MenuItem">
+            <Border Name="bg" CornerRadius="6" Background="Transparent" Padding="{TemplateBinding Padding}">
+              <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="bg" Property="Background" Value="{DynamicResource MenuHoverBg}"/>
+                <Setter Property="Foreground" Value="{DynamicResource MenuHoverFg}"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.40"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="AppleMenuSeparator" TargetType="Separator">
+      <Setter Property="Height" Value="1"/>
+      <Setter Property="Margin" Value="8,4"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Separator">
+            <Border Height="1" Background="{DynamicResource Separator}"/>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Slim macOS-Style ScrollBar -->
+    <Style TargetType="ScrollBar">
+      <Setter Property="Stylus.IsFlicksEnabled" Value="False"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Width" Value="8"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ScrollBar">
+            <Grid Background="Transparent" Width="8">
+              <Track Name="PART_Track" IsDirectionReversed="True">
+                <Track.Thumb>
+                  <Thumb>
+                    <Thumb.Template>
+                      <ControlTemplate TargetType="Thumb">
+                        <Border Name="bar" CornerRadius="3" Margin="2,2,0,2" Background="{DynamicResource ScrollThumb}"/>
+                        <ControlTemplate.Triggers>
+                          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bar" Property="Background" Value="{DynamicResource ScrollThumbHover}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                      </ControlTemplate>
+                    </Thumb.Template>
+                  </Thumb>
+                </Track.Thumb>
+              </Track>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
     </Style>
   </Window.Resources>
+
   <Grid>
-    <Border Background="White" CornerRadius="19" Margin="20">
-      <Border.Effect><DropShadowEffect Color="#182241" BlurRadius="26" ShadowDepth="5" Direction="270" Opacity=".19"/></Border.Effect>
-    </Border>
-    <Border CornerRadius="19" Background="#FFFFFF" Margin="20" BorderBrush="#E2E4F0" BorderThickness="1">
+    <!-- Soft ambient window shadow -->
+    <Border Background="{DynamicResource WindowBg}" CornerRadius="16" Margin="20" Effect="{DynamicResource WindowShadow}"/>
+
+    <!-- Main Window Shell -->
+    <Border CornerRadius="16" Background="{DynamicResource WindowBg}" Margin="20"
+            BorderBrush="{DynamicResource WindowBorder}" BorderThickness="1">
       <Grid>
-        <Grid.RowDefinitions><RowDefinition Height="60"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-        <Grid Name="TitleBar" Background="Transparent" Margin="5,2,5,0">
-          <StackPanel Name="Mark" Orientation="Horizontal" VerticalAlignment="Center" Margin="15,0,0,0">
-            <Viewbox Width="27" Height="27"><Grid Width="32" Height="32">
-              <Border CornerRadius="9">
-                <Border.Background><LinearGradientBrush StartPoint=".1,0" EndPoint=".8,1"><GradientStop Color="#8274FF"/><GradientStop Color="#5146DB" Offset="1"/></LinearGradientBrush></Border.Background>
-              </Border>
-              <Path Data="M6.5,17.5 L6.5,10 Q6.5,7.5 9,7.5 L17,7.5 M25.5,14.5 L25.5,22 Q25.5,24.5 23,24.5 L15,24.5" Stroke="White" StrokeThickness="2.45" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-              <Rectangle Width="10" Height="10" Fill="White" RadiusX="2.7" RadiusY="2.7"/>
-              <Ellipse Fill="#FFC588" Width="5" Height="5" Margin="21,5,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"/>
-            </Grid></Viewbox>
-            <TextBlock FontSize="18" FontWeight="Bold" Text="浮帧" VerticalAlignment="Center" Margin="9,0,0,1" Foreground="#1E2136"/>
-          </StackPanel>
-          <StackPanel Name="BackGroup" Visibility="Collapsed" Orientation="Horizontal" VerticalAlignment="Center" Margin="11,0,0,0">
-            <Button Name="Back" Style="{StaticResource IconButton}" ToolTip="返回">
-              <Path Style="{StaticResource Stroke}" StrokeThickness="2" Data="M12,2 L4,10 12,18 M4,10 L20,10"/>
-            </Button>
-            <TextBlock Name="PageTitle" FontSize="19" VerticalAlignment="Center" FontWeight="Bold" Margin="7,0,0,0" Text="设置"/>
-          </StackPanel>
-          <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal" Margin="0,0,9,0">
-            <Button Name="Help" Style="{StaticResource IconButton}" ToolTip="使用指南">
-              <Grid Width="21" Height="21">
-                <Ellipse Width="17" Height="17" Stroke="#61667D" StrokeThickness="1.6"/>
-                <Path Style="{StaticResource Stroke}" Data="M8,8 C8,4.6 13.7,4.7 13.1,8.2 12.9,9.9 10.5,9.6 10.5,11.8 M10.5,14.6 L10.5,14.7"/>
-              </Grid>
-            </Button>
-            <Button Name="Settings" Style="{StaticResource IconButton}" ToolTip="设置与快捷键">
-              <Viewbox Width="21" Height="21"><Canvas Width="24" Height="24">
-                <Path Style="{StaticResource Stroke}" StrokeThickness="1.8" Data="M10,2.5 L14,2.5 14.7,5 Q15.4,5.2 16.4,6 L19,5.3 21.2,9 19.2,11 19.2,13 21.2,15 19,18.7 16.4,18 Q15.6,18.7 14.7,19 L14,21.5 10,21.5 9.2,19 Q8.2,18.6 7.4,18 L4.9,18.7 2.8,15 4.7,13 4.7,11 2.8,9 4.9,5.3 7.4,6 Q8.2,5.3 9.2,5 Z"/>
-                <Ellipse Canvas.Left="8.5" Canvas.Top="8.5" Width="7" Height="7" Stroke="#565B72" StrokeThickness="1.8"/>
-              </Canvas></Viewbox>
-            </Button>
-            <Border Height="16" Width="1" Background="#E6E7F0" Margin="7,0"/>
-            <Button Name="Minimize" Style="{StaticResource IconButton}" ToolTip="最小化">
-              <Path Style="{StaticResource Stroke}" Data="M1,1 L14,1"/>
-            </Button>
-            <Button Name="Hide" Style="{StaticResource IconButton}" ToolTip="收起至系统托盘">
-              <Path Style="{StaticResource Stroke}" Data="M1,1 L13,13 M1,13 L13,1"/>
-            </Button>
-          </StackPanel>
-        </Grid>
-        <Grid Grid.Row="1" Margin="19,0,19,10">
-          <Grid Name="Home">
-            <Grid.RowDefinitions>
-              <RowDefinition Height="92"/>
-              <RowDefinition Height="58"/>
-              <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-            <Grid>
-              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <!-- Crisp 1px top/inner specular highlight -->
+        <Border CornerRadius="15" BorderBrush="{DynamicResource WindowInnerRim}" BorderThickness="1" IsHitTestVisible="False"/>
+
+        <Grid>
+          <Grid.RowDefinitions><RowDefinition Height="52"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+
+          <!-- Restrained Apple-style Title Bar -->
+          <Grid Name="TitleBar" Background="Transparent" Margin="4,0,4,0">
+            <StackPanel Name="Mark" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+              <Viewbox Width="24" Height="24">
+                <Grid Width="32" Height="32">
+                  <Border CornerRadius="8.5">
+                    <Border.Background>
+                      <LinearGradientBrush StartPoint="0.1,0" EndPoint="0.9,1">
+                        <GradientStop Color="#2D9BFF"/>
+                        <GradientStop Color="#007AFF" Offset="0.55"/>
+                        <GradientStop Color="#0060D1" Offset="1"/>
+                      </LinearGradientBrush>
+                    </Border.Background>
+                  </Border>
+                  <Border CornerRadius="8" Margin="0.7" BorderBrush="#40FFFFFF" BorderThickness="0,1,0,0"/>
+                  <Path Data="M6.8,17.2 L6.8,9.8 Q6.8,7.4 9.2,7.4 L16.8,7.4 M25.2,14.8 L25.2,22.2 Q25.2,24.6 22.8,24.6 L15.2,24.6"
+                        Stroke="White" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                  <Rectangle Width="9.5" Height="9.5" Fill="White" RadiusX="2.6" RadiusY="2.6"/>
+                  <Ellipse Fill="#FFD166" Width="4.8" Height="4.8" Margin="20.6,5.2,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+                </Grid>
+              </Viewbox>
+              <TextBlock FontSize="15.5" FontWeight="SemiBold" Text="浮帧" VerticalAlignment="Center" Margin="9,0,0,0" Foreground="{DynamicResource LabelPrimary}"/>
+            </StackPanel>
+
+            <StackPanel Name="BackGroup" Visibility="Collapsed" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+              <Button Name="Back" Style="{StaticResource IconButton}" ToolTip="返回">
+                <Viewbox Width="16" Height="16"><Canvas Width="24" Height="24">
+                  <Path Style="{StaticResource Stroke}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" Data="M15,18 L9,12 15,6"/>
+                </Canvas></Viewbox>
+              </Button>
+              <TextBlock Name="PageTitle" FontSize="15.5" VerticalAlignment="Center" FontWeight="SemiBold" Margin="6,0,0,0" Text="设置" Foreground="{DynamicResource LabelPrimary}"/>
+            </StackPanel>
+
+            <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal" Margin="0,0,10,0">
+              <!-- Lucide circle-help -->
+              <Button Name="Help" Style="{StaticResource IconButton}" ToolTip="使用指南">
+                <Viewbox Width="16" Height="16"><Canvas Width="24" Height="24">
+                  <Ellipse Canvas.Left="2.5" Canvas.Top="2.5" Width="19" Height="19" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.85"/>
+                  <Path Style="{StaticResource Stroke}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.85" Data="M9.1,9 a3,3 0 0 1 5.8,1 c0,2 -2.9,2.8 -2.9,3.5 M12,17 L12.01,17"/>
+                </Canvas></Viewbox>
+              </Button>
+              <!-- Lucide settings -->
+              <Button Name="Settings" Style="{StaticResource IconButton}" ToolTip="设置与快捷键">
+                <Viewbox Width="16" Height="16"><Canvas Width="24" Height="24">
+                  <Path Style="{StaticResource Stroke}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.75"
+                        Data="M12.22,2 h-0.44 a2,2 0 0 0 -2,2 v0.18 a2,2 0 0 1 -1,1.73 l-0.43,0.25 a2,2 0 0 1 -2,0 l-0.15,-0.08 a2,2 0 0 0 -2.73,0.73 l-0.22,0.38 a2,2 0 0 0 0.73,2.73 l0.15,0.1 a2,2 0 0 1 1,1.72 v0.51 a2,2 0 0 1 -1,1.74 l-0.15,0.09 a2,2 0 0 0 -0.73,2.73 l0.22,0.38 a2,2 0 0 0 2.73,0.73 l0.15,-0.08 a2,2 0 0 1 2,0 l0.43,0.25 a2,2 0 0 1 1,1.73 V20 a2,2 0 0 0 2,2 h0.44 a2,2 0 0 0 2,-2 v-0.18 a2,2 0 0 1 1,-1.73 l0.43,-0.25 a2,2 0 0 1 2,0 l0.15,0.08 a2,2 0 0 0 2.73,-0.73 l0.22,-0.39 a2,2 0 0 0 -0.73,-2.73 l-0.15,-0.08 a2,2 0 0 1 -1,-1.74 v-0.5 a2,2 0 0 1 1,-1.74 l0.15,-0.09 a2,2 0 0 0 0.73,-2.73 l-0.22,-0.38 a2,2 0 0 0 -2.73,-0.73 l-0.15,0.08 a2,2 0 0 1 -2,0 l-0.43,-0.25 a2,2 0 0 1 -1,-1.73 V4 a2,2 0 0 0 -2,-2 z"/>
+                  <Ellipse Canvas.Left="9" Canvas.Top="9" Width="6" Height="6" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.75"/>
+                </Canvas></Viewbox>
+              </Button>
+              <Border Height="14" Width="1" Background="{DynamicResource Separator}" Margin="6,0"/>
+              <!-- Lucide minus -->
+              <Button Name="Minimize" Style="{StaticResource IconButton}" ToolTip="最小化">
+                <Viewbox Width="15" Height="15"><Canvas Width="24" Height="24">
+                  <Path Style="{StaticResource Stroke}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.9" Data="M5,12 L19,12"/>
+                </Canvas></Viewbox>
+              </Button>
+              <!-- Lucide x -->
+              <Button Name="Hide" Style="{StaticResource CloseIconButton}" ToolTip="收起至系统托盘">
+                <Viewbox Width="15" Height="15"><Canvas Width="24" Height="24">
+                  <Path Style="{StaticResource Stroke}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.9" Data="M18,6 L6,18 M6,6 L18,18"/>
+                </Canvas></Viewbox>
+              </Button>
+            </StackPanel>
+          </Grid>
+
+          <!-- Main Body -->
+          <Grid Grid.Row="1" Margin="18,0,18,10">
+            <!-- HOME PAGE -->
+            <Grid Name="Home">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="96"/>
+                <RowDefinition Height="54"/>
+                <RowDefinition Height="*"/>
+              </Grid.RowDefinitions>
+
+              <!-- Balanced Co-Primary Hero Cards -->
               <Grid>
-                <Button Name="Snip" Style="{StaticResource Action}" AutomationProperties.Name="截图" ToolTip="框选后点击图片旁的置顶按钮">
-                  <Button.Background>
-                    <LinearGradientBrush StartPoint=".08,0" EndPoint=".96,1">
-                      <GradientStop Color="#6C62FA"/><GradientStop Offset="1" Color="#5546E0"/>
-                    </LinearGradientBrush>
-                  </Button.Background>
-                  <StackPanel Orientation="Horizontal" Margin="19,0,0,0">
-                    <Border Width="40" Height="40" CornerRadius="12" Background="#28FFFFFF" BorderBrush="#20FFFFFF" BorderThickness="1">
-                      <Viewbox Width="24" Height="24"><Canvas Width="24" Height="24">
-                        <Path Style="{StaticResource Stroke}" Stroke="White" StrokeThickness="2" Data="M8,3 H5 Q3,3 3,5 V8 M16,3 H19 Q21,3 21,5 V8 M3,16 V19 Q3,21 5,21 H8 M16,21 H19 Q21,21 21,19 V16"/>
-                        <Rectangle Canvas.Left="7" Canvas.Top="8" Width="10" Height="8" RadiusX="2" RadiusY="2" Stroke="White" StrokeThickness="1.75"/>
-                      </Canvas></Viewbox>
-                    </Border>
-                    <StackPanel VerticalAlignment="Center" Margin="13,0,0,1">
-                      <TextBlock Text="截图" Foreground="White" FontSize="19" FontWeight="Bold"/>
-                      <TextBlock Name="SnipKey" Style="{StaticResource Shortcut}" Text="Ctrl + ~" Margin="0,4,0,0" Foreground="#EEEFFF"/>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <!-- Screenshot Card (Apple Blue) -->
+                <Grid>
+                  <Button Name="Snip" Style="{StaticResource Action}" Background="{DynamicResource AccentGradient}"
+                          BorderBrush="{DynamicResource AccentCardBorder}" AutomationProperties.Name="截图" ToolTip="框选后点击图片旁的置顶按钮">
+                    <StackPanel Orientation="Horizontal" Margin="16,0,34,0">
+                      <Border Width="40" Height="40" CornerRadius="11" Background="#28FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1">
+                        <Viewbox Width="20" Height="20"><Canvas Width="24" Height="24">
+                          <Path Style="{StaticResource Stroke}" Stroke="White" StrokeThickness="2" Data="M3,7 V5 a2,2 0 0 1 2,-2 h2 M17,3 h2 a2,2 0 0 1 2,2 v2 M21,17 v2 a2,2 0 0 1 -2,2 h-2 M7,21 H5 a2,2 0 0 1 -2,-2 v-2"/>
+                          <Rectangle Canvas.Left="7.5" Canvas.Top="8" Width="9" Height="8" RadiusX="2" RadiusY="2" Stroke="White" StrokeThickness="1.85"/>
+                        </Canvas></Viewbox>
+                      </Border>
+                      <StackPanel VerticalAlignment="Center" Margin="12,0,0,0">
+                        <TextBlock Text="截图" Foreground="White" FontSize="17" FontWeight="SemiBold"/>
+                        <Border Name="SnipKeyPill" CornerRadius="5" Background="{DynamicResource KeycapOnAccentBg}" Padding="6,2" Margin="0,5,0,0" HorizontalAlignment="Left">
+                          <TextBlock Name="SnipKey" Style="{StaticResource Shortcut}" Text="Ctrl + ~" Foreground="{DynamicResource KeycapOnAccentFg}"/>
+                        </Border>
+                      </StackPanel>
                     </StackPanel>
-                  </StackPanel>
-                </Button>
-                <Button Name="SnipMenu" Style="{StaticResource TinyMenu}" ToolTip="全屏截图与延时截图" AutomationProperties.Name="更多截图方式">
-                  <Path Style="{StaticResource Stroke}" Stroke="White" Opacity=".92" Data="M1,2 L5.5,6.5 10,2"/>
-                </Button>
-              </Grid>
-              <Grid Grid.Column="2">
-                <Button Name="Record" Style="{StaticResource Action}" Background="#F4F5FA" AutomationProperties.Name="录屏" ToolTip="选择范围并录制 MP4">
-                  <StackPanel Orientation="Horizontal" Margin="18,0,0,0">
-                    <Border Width="40" Height="40" CornerRadius="12" Background="#FFFFFF" BorderBrush="#EAEBF4" BorderThickness="1">
-                      <Viewbox Width="24" Height="24"><Canvas Width="24" Height="24">
-                        <Ellipse Canvas.Left="2.75" Canvas.Top="2.75" Width="18.5" Height="18.5" Stroke="#F25365" StrokeThickness="2"/>
-                        <Ellipse Canvas.Left="7.5" Canvas.Top="7.5" Width="9" Height="9" Fill="#F25365"/>
-                      </Canvas></Viewbox>
-                    </Border>
-                    <StackPanel VerticalAlignment="Center" Margin="13,0,0,1">
-                      <TextBlock Name="RecTitle" Text="录屏" Foreground="#262842" FontSize="19" FontWeight="Bold"/>
-                      <TextBlock Name="RecKey" Style="{StaticResource Shortcut}" Text="Ctrl + Alt + R" Margin="0,4,0,0"/>
+                  </Button>
+                  <Border Width="1" Height="28" Background="#26FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,37,0" IsHitTestVisible="False"/>
+                  <Button Name="SnipMenu" Style="{StaticResource TinyMenu}" ToolTip="全屏截图与延时截图" AutomationProperties.Name="更多截图方式">
+                    <Viewbox Width="13" Height="13"><Canvas Width="24" Height="24">
+                      <Path Style="{StaticResource Stroke}" Stroke="White" Opacity="0.92" StrokeThickness="2.4" Data="M6,9 L12,15 18,9"/>
+                    </Canvas></Viewbox>
+                  </Button>
+                </Grid>
+
+                <!-- Record Card (Elevated Apple Surface + Apple Red badge) -->
+                <Grid Grid.Column="2">
+                  <Button Name="Record" Style="{StaticResource Action}" Background="{DynamicResource SurfaceCard}"
+                          BorderBrush="{DynamicResource SurfaceCardBorder}" Effect="{DynamicResource CardShadow}"
+                          AutomationProperties.Name="录屏" ToolTip="选择范围并录制 MP4">
+                    <StackPanel Orientation="Horizontal" Margin="16,0,34,0">
+                      <Border Name="RecIconBadge" Width="40" Height="40" CornerRadius="11" Background="{DynamicResource RecordSoft}">
+                        <Viewbox Width="20" Height="20"><Canvas Width="24" Height="24">
+                          <Ellipse Name="RecOuterRing" Canvas.Left="2.5" Canvas.Top="2.5" Width="19" Height="19" Stroke="{DynamicResource RecordAccent}" StrokeThickness="2"/>
+                          <Ellipse Name="RecInnerDot" Canvas.Left="7.5" Canvas.Top="7.5" Width="9" Height="9" Fill="{DynamicResource RecordAccent}"/>
+                        </Canvas></Viewbox>
+                      </Border>
+                      <StackPanel VerticalAlignment="Center" Margin="12,0,0,0">
+                        <TextBlock Name="RecTitle" Text="录屏" Foreground="{DynamicResource LabelPrimary}" FontSize="17" FontWeight="SemiBold"/>
+                        <Border Name="RecKeyPill" CornerRadius="5" Background="{DynamicResource KeycapBg}" Padding="6,2" Margin="0,5,0,0" HorizontalAlignment="Left">
+                          <TextBlock Name="RecKey" Style="{StaticResource Shortcut}" Text="Ctrl + Alt + R" Foreground="{DynamicResource LabelSecondary}"/>
+                        </Border>
+                      </StackPanel>
                     </StackPanel>
+                  </Button>
+                  <Border Name="RecMenuDivider" Width="1" Height="28" Background="{DynamicResource Separator}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,37,0" IsHitTestVisible="False"/>
+                  <Button Name="RecMenu" Style="{StaticResource TinyMenu}" ToolTip="全屏录制与录屏设置" AutomationProperties.Name="更多录屏方式">
+                    <Viewbox Width="13" Height="13"><Canvas Width="24" Height="24">
+                      <Path Name="RecMenuChevron" Style="{StaticResource Stroke}" Stroke="{DynamicResource IconMutedBrush}" StrokeThickness="2.4" Data="M6,9 L12,15 18,9"/>
+                    </Canvas></Viewbox>
+                  </Button>
+                </Grid>
+              </Grid>
+
+              <!-- Unified Quick Action Strip -->
+              <Border Grid.Row="1" Style="{StaticResource GroupCard}" Height="38" CornerRadius="10" VerticalAlignment="Center" Margin="0,2,0,0">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.06*"/><ColumnDefinition Width="1"/><ColumnDefinition Width="1.04*"/>
+                    <ColumnDefinition Width="1"/><ColumnDefinition Width="*"/>
+                  </Grid.ColumnDefinitions>
+                  <!-- Lucide clipboard -->
+                  <Button Name="Paste" Style="{StaticResource StripButton}" ToolTip="把剪贴板中的图片置顶" AutomationProperties.Name="剪贴板贴图">
+                    <StackPanel Orientation="Horizontal">
+                      <Viewbox Width="15" Height="15" Margin="0,0,6,0"><Canvas Width="24" Height="24">
+                        <Rectangle Canvas.Left="8" Canvas.Top="2" Width="8" Height="4" RadiusX="1" RadiusY="1" Stroke="{DynamicResource IconBrush}" StrokeThickness="1.85"/>
+                        <Path Style="{StaticResource Stroke}" StrokeThickness="1.85" Data="M16,4 h2 a2,2 0 0 1 2,2 v14 a2,2 0 0 1 -2,2 H6 a2,2 0 0 1 -2,-2 V6 a2,2 0 0 1 2,-2 h2"/>
+                      </Canvas></Viewbox>
+                      <TextBlock FontSize="12.5" FontWeight="Medium" Text="剪贴板贴图" VerticalAlignment="Center" Foreground="{DynamicResource LabelPrimary}"/>
+                    </StackPanel>
+                  </Button>
+                  <Border Grid.Column="1" Height="16" Background="{DynamicResource Separator}"/>
+                  <!-- Lucide eye -->
+                  <Button Name="Toggle" Grid.Column="2" Style="{StaticResource StripButton}" ToolTip="显示或隐藏所有贴图">
+                    <StackPanel Orientation="Horizontal">
+                      <Viewbox Width="15" Height="15" Margin="0,0,6,0"><Canvas Width="24" Height="24">
+                        <Path Style="{StaticResource Stroke}" StrokeThickness="1.85" Data="M2,12 s3,-7 10,-7 10,7 10,7 -3,7 -10,7 -10,-7 -10,-7 z"/>
+                        <Ellipse Canvas.Left="9" Canvas.Top="9" Width="6" Height="6" Stroke="{DynamicResource IconBrush}" StrokeThickness="1.85"/>
+                      </Canvas></Viewbox>
+                      <TextBlock Name="PinLabel" FontSize="12.5" FontWeight="Medium" Text="隐藏贴图" VerticalAlignment="Center" Foreground="{DynamicResource LabelPrimary}"/>
+                    </StackPanel>
+                  </Button>
+                  <Button Name="JoinMenu" Grid.Column="2" Style="{StaticResource StripButton}" HorizontalAlignment="Right" Margin="0,0,3,0" Width="22" Height="28" Visibility="Collapsed" ToolTip="拼接多张贴图">
+                    <Viewbox Width="12" Height="12"><Canvas Width="24" Height="24">
+                      <Path Style="{StaticResource Stroke}" Stroke="{DynamicResource IconMutedBrush}" StrokeThickness="2.2" Data="M6,9 L12,15 18,9"/>
+                    </Canvas></Viewbox>
+                  </Button>
+                  <Border Grid.Column="3" Height="16" Background="{DynamicResource Separator}"/>
+                  <!-- Lucide folder -->
+                  <Button Name="Folder" Grid.Column="4" Style="{StaticResource StripButton}" ToolTip="打开保存位置">
+                    <StackPanel Orientation="Horizontal">
+                      <Viewbox Width="15" Height="15" Margin="0,0,6,0"><Canvas Width="24" Height="24">
+                        <Path Style="{StaticResource Stroke}" StrokeThickness="1.85" Data="M20,20 a2,2 0 0 0 2,-2 V8 a2,2 0 0 0 -2,-2 h-7.9 a2,2 0 0 1 -1.69,-0.9 L9.6,3.9 A2,2 0 0 0 7.93,3 H4 a2,2 0 0 0 -2,2 v13 a2,2 0 0 0 2,2 z"/>
+                      </Canvas></Viewbox>
+                      <TextBlock FontSize="12.5" FontWeight="Medium" Text="打开目录" VerticalAlignment="Center" Foreground="{DynamicResource LabelPrimary}"/>
+                    </StackPanel>
+                  </Button>
+                </Grid>
+              </Border>
+
+              <!-- Recent Captures Gallery -->
+              <Grid Name="History" Grid.Row="2" Visibility="Collapsed">
+                <Grid.RowDefinitions><RowDefinition Height="1"/><RowDefinition Height="44"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <Border Background="{DynamicResource Separator}"/>
+                <Grid Grid.Row="1">
+                  <Button Name="Fold" HorizontalAlignment="Left" Height="28" Margin="-4,0,0,0" Padding="6,0,8,0" ToolTip="收起或展开最近截图">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Text="最近捕获" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource LabelPrimary}" VerticalAlignment="Center"/>
+                      <Border CornerRadius="8" Background="{DynamicResource SurfaceSubtle}" Padding="6,1" Margin="6,0,5,0" VerticalAlignment="Center">
+                        <TextBlock Name="HistoryCount" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource LabelSecondary}" VerticalAlignment="Center"/>
+                      </Border>
+                      <Path Name="FoldChevron" Data="M1,2 L5,6 9,2" Style="{StaticResource Stroke}" Stroke="{DynamicResource IconMutedBrush}" StrokeThickness="1.7" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"/>
+                    </StackPanel>
+                  </Button>
+                  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Name="Clear" Height="26" Padding="8,0" Margin="0,0,3,0" Foreground="{DynamicResource LabelSecondary}" FontSize="12" Content="清空" ToolTip="仅移除记录，不删除已保存的文件"/>
+                    <Button Name="Prev" Width="26" Height="26" ToolTip="上一页">
+                      <Viewbox Width="13" Height="13"><Canvas Width="24" Height="24">
+                        <Path Style="{StaticResource Stroke}" Stroke="{DynamicResource IconMutedBrush}" StrokeThickness="2" Data="M15,18 L9,12 15,6"/>
+                      </Canvas></Viewbox>
+                    </Button>
+                    <Button Name="Next" Width="26" Height="26" ToolTip="下一页">
+                      <Viewbox Width="13" Height="13"><Canvas Width="24" Height="24">
+                        <Path Style="{StaticResource Stroke}" Stroke="{DynamicResource IconMutedBrush}" StrokeThickness="2" Data="M9,18 L15,12 9,6"/>
+                      </Canvas></Viewbox>
+                    </Button>
                   </StackPanel>
-                </Button>
-                <Button Name="RecMenu" Style="{StaticResource TinyMenu}" ToolTip="全屏录制与录屏设置" AutomationProperties.Name="更多录屏方式">
-                  <Path Style="{StaticResource Stroke}" Stroke="#747991" Data="M1,2 L5.5,6.5 10,2"/>
-                </Button>
+                </Grid>
+                <UniformGrid Grid.Row="2" Name="Recent" Columns="3" Rows="1" Margin="-4,0,-4,6"/>
               </Grid>
             </Grid>
-            <Grid Grid.Row="1" Margin="-5,3,-5,0">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1.06*"/><ColumnDefinition Width="1"/><ColumnDefinition Width="1.02*"/>
-                <ColumnDefinition Width="1"/><ColumnDefinition Width="*"/>
-              </Grid.ColumnDefinitions>
-              <Button Name="Paste" Height="34" Margin="3,0" ToolTip="把剪贴板中的图片置顶" AutomationProperties.Name="剪贴板贴图">
-                <StackPanel Orientation="Horizontal">
-                  <Viewbox Width="18" Height="18" Margin="0,0,7,0"><Canvas Width="24" Height="24">
-                    <Path Style="{StaticResource Stroke}" StrokeThickness="1.8" Data="M8,5 H5 Q3,5 3,7 V19 Q3,21 5,21 H9 M16,5 H18 Q20,5 20,7 V9 M9,3 H15 Q16,3 16,4 V7 H8 V4 Q8,3 9,3 M12,12 H22 V21 H12 Z M12,19 L15,16 18,18"/>
-                  </Canvas></Viewbox>
-                  <TextBlock FontSize="13" Text="剪贴板贴图" VerticalAlignment="Center"/>
-                </StackPanel>
-              </Button>
-              <Border Grid.Column="1" Height="14" Background="#E8E9F2"/>
-              <Button Name="Toggle" Grid.Column="2" Height="34" Margin="3,0" ToolTip="显示或隐藏所有贴图">
-                <StackPanel Orientation="Horizontal">
-                  <Viewbox Width="18" Height="18" Margin="0,0,7,0"><Canvas Width="24" Height="24">
-                    <Path Style="{StaticResource Stroke}" StrokeThickness="1.85" Data="M2,12 Q6,5 12,5 Q18,5 22,12 Q18,19 12,19 Q6,19 2,12 Z"/>
-                    <Ellipse Canvas.Left="9" Canvas.Top="9" Width="6" Height="6" Stroke="#565B72" StrokeThickness="1.85"/>
-                  </Canvas></Viewbox>
-                  <TextBlock Name="PinLabel" FontSize="13" Text="隐藏贴图" VerticalAlignment="Center"/>
-                </StackPanel>
-              </Button>
-              <Button Name="JoinMenu" Grid.Column="2" HorizontalAlignment="Right" Margin="0,0,3,0" Width="22" Height="32" Visibility="Collapsed" ToolTip="拼接多张贴图">
-                <Path Style="{StaticResource Stroke}" Data="M1,2 L5,6 9,2" VerticalAlignment="Center"/>
-              </Button>
-              <Border Grid.Column="3" Height="14" Background="#E8E9F2"/>
-              <Button Name="Folder" Grid.Column="4" Height="34" Margin="3,0" ToolTip="打开保存位置">
-                <StackPanel Orientation="Horizontal">
-                  <Viewbox Width="18" Height="18" Margin="0,0,7,0"><Canvas Width="24" Height="24">
-                    <Path Style="{StaticResource Stroke}" StrokeThickness="1.8" Data="M3,18 L3,6 Q3,4 5,4 L10,4 13,7 19,7 Q21,7 21,9 L21,18 Q21,20 19,20 L5,20 Q3,20 3,18 Z M3,10 L21,10"/>
-                  </Canvas></Viewbox>
-                  <TextBlock FontSize="13" Text="打开目录" VerticalAlignment="Center"/>
-                </StackPanel>
-              </Button>
-            </Grid>
-            <Grid Name="History" Grid.Row="2" Visibility="Collapsed">
-              <Grid.RowDefinitions><RowDefinition Height="1"/><RowDefinition Height="46"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-              <Border Background="#EAECF4"/>
-              <Grid Grid.Row="1">
-                <Button Name="Fold" HorizontalAlignment="Left" Height="32" Margin="-5,0,0,0" Padding="5,0,8,0" ToolTip="收起或展开最近截图">
-                  <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="最近捕获" FontSize="14" FontWeight="SemiBold" Foreground="#33364D" VerticalAlignment="Center"/>
-                    <TextBlock Name="HistoryCount" Margin="7,0,7,0" FontFamily="Segoe UI" FontSize="13" Foreground="#9296AC" VerticalAlignment="Center"/>
-                    <Path Name="FoldChevron" Data="M1,2 L5,6 9,2" Style="{StaticResource Stroke}" Stroke="#9196AB" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"/>
+
+            <!-- PREFERENCES PAGE (macOS Inset Grouped Settings) -->
+            <Grid Name="Preferences" Visibility="Collapsed" Margin="0,0,0,6">
+              <Grid.RowDefinitions><RowDefinition Height="38"/><RowDefinition Height="*"/><RowDefinition Height="46"/></Grid.RowDefinitions>
+
+              <!-- macOS Segmented Control -->
+              <Border CornerRadius="9" Background="{DynamicResource SegmentTrack}" Padding="3" VerticalAlignment="Center">
+                <UniformGrid Columns="3">
+                  <Button Name="GeneralTab" Style="{StaticResource SegButton}" Content="常规"/>
+                  <Button Name="MovieTab" Style="{StaticResource SegButton}" Content="录屏"/>
+                  <Button Name="KeysTab" Style="{StaticResource SegButton}" Content="快捷键"/>
+                </UniformGrid>
+              </Border>
+
+              <!-- General Settings Tab -->
+              <StackPanel Grid.Row="1" Name="General" Margin="0,12,0,0">
+                <!-- Card 1: Appearance + Save Folder -->
+                <Border Style="{StaticResource GroupCard}">
+                  <StackPanel>
+                    <Grid Height="38" Margin="13,0,8,0">
+                      <TextBlock Style="{StaticResource Body}" FontSize="13" Text="外观"/>
+                      <Border CornerRadius="7.5" Background="{DynamicResource SegmentTrack}" Padding="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                          <Button Name="ThemeSystem" Style="{StaticResource SegButton}" Height="24" Padding="9,0" FontSize="11.5" Content="跟随系统"/>
+                          <Button Name="ThemeLight" Style="{StaticResource SegButton}" Height="24" Padding="10,0" FontSize="11.5" Content="浅色"/>
+                          <Button Name="ThemeDark" Style="{StaticResource SegButton}" Height="24" Padding="10,0" FontSize="11.5" Content="深色"/>
+                        </StackPanel>
+                      </Border>
+                    </Grid>
+                    <Border Style="{StaticResource InsetDivider}"/>
+                    <Grid Height="40" Margin="13,0,8,0">
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                      <TextBlock Style="{StaticResource Body}" FontSize="13" Text="保存位置" Margin="0,0,12,0"/>
+                      <TextBlock Name="FolderPath" Grid.Column="1" FontSize="12" Foreground="{DynamicResource LabelSecondary}"
+                                 VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
+                      <Button Name="Browse" Grid.Column="2" Content="更改目录" Style="{StaticResource Option}" Height="26" Padding="10,0" FontSize="12"/>
+                    </Grid>
                   </StackPanel>
-                </Button>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                  <Button Name="Clear" Height="28" Padding="8,0" Margin="0,0,2,0" Foreground="#7D8198" FontSize="12" Content="清空" ToolTip="仅移除记录，不删除已保存的文件"/>
-                  <Button Name="Prev" Width="26" Height="28" ToolTip="上一页"><Path Style="{StaticResource Stroke}" Data="M7,1 L2,6 7,11"/></Button>
-                  <Button Name="Next" Width="26" Height="28" ToolTip="下一页"><Path Style="{StaticResource Stroke}" Data="M2,1 L7,6 2,11"/></Button>
-                </StackPanel>
-              </Grid>
-              <UniformGrid Grid.Row="2" Name="Recent" Columns="3" Rows="1" Margin="-5,0,-5,6"/>
-            </Grid>
-          </Grid>
-          <Grid Name="Preferences" Visibility="Collapsed" Margin="0,0,0,9">
-            <Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition Height="*"/><RowDefinition Height="46"/></Grid.RowDefinitions>
-            <Border CornerRadius="11" Background="#F3F4FA" Padding="4">
-              <UniformGrid Columns="3">
-                <Button Name="GeneralTab" Content="常规"/><Button Name="MovieTab" Content="录屏"/><Button Name="KeysTab" Content="快捷键"/>
-              </UniformGrid>
-            </Border>
-            <StackPanel Grid.Row="1" Name="General" Margin="3,14,3,0">
-              <TextBlock Style="{StaticResource Section}" Text="保存位置"/>
-              <Grid Margin="0,12,0,0">
-                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <Border Background="#F7F8FC" CornerRadius="8" Padding="11,9" Margin="0,0,9,0">
-                  <TextBlock Name="FolderPath" FontSize="13" Foreground="#666B81" TextTrimming="CharacterEllipsis"/>
                 </Border>
-                <Button Name="Browse" Grid.Column="1" Content="更改目录" Style="{StaticResource Option}"/>
-              </Grid>
-              <CheckBox Name="AutoSave" Content="截图自动保存为 PNG" Margin="0,14,0,0"/>
-              <CheckBox Name="PinCopy" Content="截图贴到桌面时，同时复制图片" Margin="0,11,0,0"/>
-              <CheckBox Name="PreviewToggle" Content="复制或保存截图后，显示带置顶按钮的预览" Margin="0,11,0,0"/>
-              <CheckBox Name="Magnifier" Content="框选时显示放大镜和色值" Margin="0,11,0,0"/>
-              <Border Height="1" Background="#E9EBF2" Margin="0,15,0,13"/>
-              <CheckBox Name="TrayClose" Content="关闭主窗口时收起到托盘"/>
-              <CheckBox Name="AutoStart" Content="开机自动启动" Margin="0,11,0,0"
-                        ToolTip="仅当前 Windows 用户生效。保存设置后更新启动文件夹中的浮帧快捷方式。"/>
-              <Grid Height="24" Margin="0,1,0,0">
-                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <TextBlock Name="StartupHint" Style="{StaticResource Minor}" TextTrimming="CharacterEllipsis"/>
-                <Button Name="Relocate" Grid.Column="1" Visibility="Collapsed" FontSize="12" Foreground="#5346DD" Padding="6,0" Content="改用当前程序"/>
-              </Grid>
-            </StackPanel>
-            <StackPanel Grid.Row="1" Name="Movie" Visibility="Collapsed" Margin="3,19,3,0">
-              <TextBlock Style="{StaticResource Section}" Text="视频规格"/>
-              <Grid Margin="0,12,0,0">
-                <TextBlock Style="{StaticResource Body}" Text="分辨率上限"/>
-                <Button Name="Quality" Style="{StaticResource Option}" HorizontalAlignment="Right" Content="1080p"/>
-              </Grid>
-              <Grid Margin="0,10,0,0">
-                <TextBlock Style="{StaticResource Body}" Text="目标帧率"/>
-                <Button Name="FrameRate" Style="{StaticResource Option}" HorizontalAlignment="Right" Content="24 fps"/>
-              </Grid>
-              <CheckBox Name="RecCursor" Content="录制鼠标指针" Margin="0,16,0,0"/>
-              <CheckBox Name="RecCountdown" Content="开始前倒计时 3 秒" Margin="0,14,0,0"/>
-              <CheckBox Name="RecSound" Content="系统声音" Margin="0,14,0,0"/>
-              <CheckBox Name="RecMic" Content="麦克风" Margin="0,14,0,0"/>
-              <TextBlock Style="{StaticResource Minor}" TextWrapping="Wrap" Margin="0,19,0,0" LineHeight="19" Text="录制使用默认音频设备。文件自动保存为 MP4，所选区域超过上限时将等比例缩小。"/>
-            </StackPanel>
-            <StackPanel Grid.Row="1" Name="KeysPanel" Visibility="Collapsed" Margin="3,14,3,0">
-              <StackPanel Name="KeyRows"/>
-              <TextBlock Name="KeyTip" TextWrapping="Wrap" LineHeight="20" Style="{StaticResource Minor}" Margin="0,10,0,0" Text="点击右侧按键再按新组合。Backspace 清除，Esc 取消。"/>
-            </StackPanel>
-            <Grid Grid.Row="2">
-              <Border VerticalAlignment="Top" Height="1" Background="#E9EBF2"/>
-              <Button Name="Reset" HorizontalAlignment="Left" VerticalAlignment="Bottom" Style="{StaticResource Option}" Background="White" Content="恢复默认"/>
-              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
-                <Button Name="Discard" Content="取消" Width="74" Style="{StaticResource Option}" Margin="0,0,9,0"/>
-                <Button Name="SavePrefs" Content="保存设置" Width="99" Style="{StaticResource Confirm}"/>
+
+                <!-- Card 2: Capture Behavior -->
+                <Border Style="{StaticResource GroupCard}" Margin="0,10,0,0">
+                  <StackPanel>
+                    <CheckBox Name="AutoSave" Content="截图自动保存为 PNG" Margin="13,1,12,0"/>
+                    <Border Style="{StaticResource InsetDivider}"/>
+                    <CheckBox Name="PinCopy" Content="截图贴到桌面时，同时复制图片" Margin="13,0,12,0"/>
+                    <Border Style="{StaticResource InsetDivider}"/>
+                    <CheckBox Name="PreviewToggle" Content="复制或保存截图后，显示带置顶按钮的预览" Margin="13,0,12,0"/>
+                    <Border Style="{StaticResource InsetDivider}"/>
+                    <CheckBox Name="Magnifier" Content="框选时显示放大镜和色值" Margin="13,0,12,1"/>
+                  </StackPanel>
+                </Border>
+
+                <!-- Card 3: Window & Startup -->
+                <Border Style="{StaticResource GroupCard}" Margin="0,10,0,0">
+                  <StackPanel>
+                    <CheckBox Name="TrayClose" Content="关闭主窗口时收起到托盘" Margin="13,1,12,0"/>
+                    <Border Style="{StaticResource InsetDivider}"/>
+                    <CheckBox Name="AutoStart" Content="开机自动启动" Margin="13,0,12,0"
+                              ToolTip="仅当前 Windows 用户生效。保存设置后更新启动文件夹中的浮帧快捷方式。"/>
+                    <Grid Height="25" Margin="13,0,10,3">
+                      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                      <TextBlock Name="StartupHint" Style="{StaticResource Minor}" FontSize="11.5" TextTrimming="CharacterEllipsis"/>
+                      <Button Name="Relocate" Grid.Column="1" Visibility="Collapsed" FontSize="11.5" FontWeight="SemiBold"
+                              Foreground="{DynamicResource Accent}" Padding="6,0" Content="改用当前程序"/>
+                    </Grid>
+                  </StackPanel>
+                </Border>
               </StackPanel>
+
+              <!-- Recording Settings Tab -->
+              <StackPanel Grid.Row="1" Name="Movie" Visibility="Collapsed" Margin="0,12,0,0">
+                <Border Style="{StaticResource GroupCard}">
+                  <StackPanel>
+                    <Grid Height="42" Margin="13,0,10,0">
+                      <TextBlock Style="{StaticResource Body}" FontSize="13" Text="分辨率上限"/>
+                      <Button Name="Quality" Style="{StaticResource Option}" Height="27" HorizontalAlignment="Right" Content="1080p"/>
+                    </Grid>
+                    <Border Style="{StaticResource InsetDivider}"/>
+                    <Grid Height="42" Margin="13,0,10,0">
+                      <TextBlock Style="{StaticResource Body}" FontSize="13" Text="目标帧率"/>
+                      <Button Name="FrameRate" Style="{StaticResource Option}" Height="27" HorizontalAlignment="Right" Content="24 fps"/>
+                    </Grid>
+                  </StackPanel>
+                </Border>
+                <Border Style="{StaticResource GroupCard}" Margin="0,12,0,0">
+                  <StackPanel>
+                    <CheckBox Name="RecCursor" Content="录制鼠标指针" Margin="13,2,12,0"/>
+                    <Border Style="{StaticResource InsetDivider}"/>
+                    <CheckBox Name="RecCountdown" Content="开始前倒计时 3 秒" Margin="13,0,12,0"/>
+                    <Border Style="{StaticResource InsetDivider}"/>
+                    <CheckBox Name="RecSound" Content="系统声音" Margin="13,0,12,0"/>
+                    <Border Style="{StaticResource InsetDivider}"/>
+                    <CheckBox Name="RecMic" Content="麦克风" Margin="13,0,12,2"/>
+                  </StackPanel>
+                </Border>
+                <TextBlock Style="{StaticResource Minor}" TextWrapping="Wrap" Margin="6,12,6,0" LineHeight="19"
+                           Text="使用默认音频设备自动保存为 MP4，超出上限时将等比例缩小。"/>
+              </StackPanel>
+
+              <!-- Shortcuts Settings Tab -->
+              <StackPanel Grid.Row="1" Name="KeysPanel" Visibility="Collapsed" Margin="0,12,0,0">
+                <Border Style="{StaticResource GroupCard}">
+                  <StackPanel Name="KeyRows"/>
+                </Border>
+                <TextBlock Name="KeyTip" TextWrapping="Wrap" LineHeight="19" Style="{StaticResource Minor}" Margin="6,12,6,0"
+                           Text="点击右侧按键再按新组合。Backspace 清除，Esc 取消。"/>
+              </StackPanel>
+
+              <!-- Settings Footer -->
+              <Grid Grid.Row="2">
+                <Border VerticalAlignment="Top" Height="1" Background="{DynamicResource Separator}"/>
+                <Button Name="Reset" HorizontalAlignment="Left" VerticalAlignment="Bottom" Style="{StaticResource Ghost}" Content="恢复默认"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                  <Button Name="Discard" Content="取消" Width="72" Style="{StaticResource Option}" Margin="0,0,8,0"/>
+                  <Button Name="SavePrefs" Content="保存设置" Width="92" Style="{StaticResource Confirm}"/>
+                </StackPanel>
+              </Grid>
             </Grid>
-          </Grid>
-          <Grid Name="Guide" Visibility="Collapsed" Margin="0,0,0,9">
-            <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="44"/></Grid.RowDefinitions>
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Name="GuideBody" Margin="3,0,3,0"/></ScrollViewer>
-            <Grid Grid.Row="1">
-              <TextBlock Style="{StaticResource Minor}" Text="浮帧  1.2    ·    本地处理，无需联网"/>
-              <Button Name="ExitApp" Style="{StaticResource Option}" HorizontalAlignment="Right" Content="退出浮帧"/>
+
+            <!-- GUIDE PAGE -->
+            <Grid Name="Guide" Visibility="Collapsed" Margin="0,4,0,6">
+              <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="46"/></Grid.RowDefinitions>
+              <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Name="GuideBody" Margin="0,2,6,4"/>
+              </ScrollViewer>
+              <Grid Grid.Row="1">
+                <Border VerticalAlignment="Top" Height="1" Background="{DynamicResource Separator}"/>
+                <TextBlock Style="{StaticResource Minor}" Text="浮帧 1.2 · 本地处理，无需联网"/>
+                <Button Name="ExitApp" Style="{StaticResource Option}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Content="退出浮帧"/>
+              </Grid>
             </Grid>
-          </Grid>
-          <Grid Name="ReaderPage" Visibility="Collapsed" Margin="0,0,0,9">
-            <Grid.RowDefinitions><RowDefinition Height="34"/><RowDefinition/><RowDefinition Height="58"/></Grid.RowDefinitions>
-            <TextBlock Style="{StaticResource Minor}" Text="离线识别结果可直接修改，请核对后使用。"/>
-            <Border Grid.Row="1" Background="#F7F8FC" BorderBrush="#E5E6EF" BorderThickness="1" CornerRadius="12" Padding="15">
-              <TextBox Name="Words" FontSize="16" Foreground="#262A40" BorderThickness="0" Background="Transparent" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" AcceptsReturn="True"/>
+
+            <!-- OCR READER PAGE -->
+            <Grid Name="ReaderPage" Visibility="Collapsed" Margin="0,2,0,6">
+              <Grid.RowDefinitions><RowDefinition Height="28"/><RowDefinition/><RowDefinition Height="48"/></Grid.RowDefinitions>
+              <TextBlock Style="{StaticResource Minor}" Text="离线识别结果可直接修改，请核对后使用。"/>
+              <Border Grid.Row="1" Style="{StaticResource GroupCard}" Padding="14">
+                <TextBox Name="Words" FontSize="14.5" Foreground="{DynamicResource LabelPrimary}" CaretBrush="{DynamicResource Accent}"
+                         BorderThickness="0" Background="Transparent" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" AcceptsReturn="True"/>
+              </Border>
+              <Button Name="CopyWords" Grid.Row="2" Style="{StaticResource Confirm}" Width="116" HorizontalAlignment="Right" VerticalAlignment="Bottom" Content="复制全部文字"/>
+            </Grid>
+
+            <!-- DROP ZONE OVERLAY -->
+            <Border Name="DropHint" Background="{DynamicResource DropOverlayBg}" BorderBrush="{DynamicResource DropOverlayBorder}"
+                    BorderThickness="2" CornerRadius="14" Visibility="Collapsed" IsHitTestVisible="False">
+              <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Viewbox Width="32" Height="32" Margin="0,0,0,8"><Canvas Width="24" Height="24">
+                  <Path Style="{StaticResource Stroke}" Stroke="{DynamicResource Accent}" StrokeThickness="1.8"
+                        Data="M12,17 v5 M9,10.76 a2,2 0 0 1 -1.11,1.79 l-1.78,0.9 A2,2 0 0 0 5,15.24 V16 a1,1 0 0 0 1,1 h12 a1,1 0 0 0 1,-1 v-0.76 a2,2 0 0 0 -1.11,-1.79 l-1.78,-0.9 A2,2 0 0 1 15,10.76 V7 a1,1 0 0 1 1,-1 a2,2 0 0 0 0,-4 H8 a2,2 0 0 0 0,4 a1,1 0 0 1 1,1 z"/>
+                </Canvas></Viewbox>
+                <TextBlock Text="松开鼠标，贴到桌面" FontSize="16" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+              </StackPanel>
             </Border>
-            <Button Name="CopyWords" Grid.Row="2" Style="{StaticResource Confirm}" Width="120" HorizontalAlignment="Right" VerticalAlignment="Bottom" Content="复制全部文字"/>
           </Grid>
-          <Border Name="DropHint" Background="#F2F0EEFF" BorderBrush="#796DEF" BorderThickness="2" CornerRadius="16" Visibility="Collapsed" IsHitTestVisible="False">
-            <TextBlock Text="松开鼠标，贴到桌面" FontSize="21" Foreground="#5143D0" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-          </Border>
         </Grid>
       </Grid>
     </Border>

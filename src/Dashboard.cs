@@ -31,8 +31,8 @@ namespace FloatFrame
         Prefs current;
         bool[] conflicts;
         List<Entry> gallery=new List<Entry>();
-        int page;
-        bool folded;
+        int page,activeTab;
+        bool folded,isRecording;
         readonly string[] pages={"Home","Preferences","Guide","ReaderPage"};
         readonly Dictionary<Entry,ImageSource> thumbs=new Dictionary<Entry,ImageSource>();
         internal T Find<T>(string name) where T:class { return (T)Window.FindName(name); }
@@ -42,13 +42,16 @@ namespace FloatFrame
         {
             var b=(SolidColorBrush)new BrushConverter().ConvertFromString(hex); b.Freeze(); return b;
         }
+        Brush Res(string key) { return (Brush)Window.FindResource(key); }
         void Bind(string button,Action action) { Btn(button).Click+=delegate { action(); }; }
         void Visible(string name,bool show) { Find<FrameworkElement>(name).Visibility=show?Visibility.Visible:Visibility.Collapsed; }
         bool On(string name) { return Find<FrameworkElement>(name).Visibility==Visibility.Visible; }
         internal Dashboard(Prefs options,Drawing.Icon logo)
         {
+            Theme.SetMode(options.Theme);
             using(var source=Assembly.GetExecutingAssembly().GetManifestResourceStream("Home.xaml"))
                 Window=(Window)XamlReader.Load(source);
+            Theme.Apply(Window);
             if (logo!=null) Window.Icon=Imaging.CreateBitmapSourceFromHIcon(logo.Handle,Int32Rect.Empty,BitmapSizeOptions.FromEmptyOptions());
             Find<Grid>("TitleBar").MouseLeftButtonDown+=delegate(object sender,MouseButtonEventArgs e) {
                 if(e.LeftButton==MouseButtonState.Pressed) Window.DragMove();
@@ -121,11 +124,60 @@ namespace FloatFrame
                 }
             }
         }
+        internal void ApplyTheme(string mode)
+        {
+            Theme.SetMode(mode);
+            Theme.Apply(Window);
+            if (current!=null && conflicts!=null) Refresh(current,conflicts);
+            ApplyRecordVisual(isRecording);
+            if (On("Preferences")) { Tab(activeTab); UpdateThemeButtons(); UpdateKeys(); StartupHint(); }
+            if (gallery.Count>0) Populate();
+        }
+        void ApplyRecordVisual(bool recording)
+        {
+            isRecording=recording;
+            var rec=Btn("Record");
+            var title=Label("RecTitle");
+            var badge=Find<Border>("RecIconBadge");
+            var outer=Find<System.Windows.Shapes.Ellipse>("RecOuterRing");
+            var inner=Find<System.Windows.Shapes.Ellipse>("RecInnerDot");
+            var pill=Find<Border>("RecKeyPill");
+            var key=Label("RecKey");
+            var divider=Find<Border>("RecMenuDivider");
+            var chevron=Find<WPath>("RecMenuChevron");
+            if (recording) {
+                rec.Background=Res("RecordGradient");
+                rec.BorderBrush=Res("AccentCardBorder");
+                title.Foreground=Brushes.White;
+                badge.Background=Color("#2BFFFFFF");
+                outer.Stroke=Brushes.White;
+                inner.Fill=Brushes.White;
+                pill.Background=Res("KeycapOnAccentBg");
+                key.Foreground=Brushes.White;
+                divider.Background=Color("#26FFFFFF");
+                chevron.Stroke=Brushes.White;
+            } else {
+                rec.Background=Res("SurfaceCard");
+                rec.BorderBrush=Res("SurfaceCardBorder");
+                title.Foreground=Res("LabelPrimary");
+                badge.Background=Res("RecordSoft");
+                outer.Stroke=Res("RecordAccent");
+                inner.Fill=Res("RecordAccent");
+                pill.Background=Res("KeycapBg");
+                bool clash=conflicts!=null && conflicts[(int)Command.Record];
+                key.Foreground=clash?Res("DangerText"):Res("LabelSecondary");
+                divider.Background=Res("Separator");
+                chevron.Stroke=Res("IconMutedBrush");
+            }
+        }
         void Page(string id)
         {
             CancelListen();
+            if (id!="Preferences" && current!=null && Theme.Mode!=Theme.Normalize(current.Theme))
+                ApplyTheme(current.Theme);
             foreach(string name in pages) Visible(name,name==id);
             Visible("Mark",id=="Home"); Visible("BackGroup",id!="Home");
+            Visible("Settings",id!="Preferences");
             Label("PageTitle").Text=id=="Preferences"?"设置":id=="Guide"?"使用指南":"提取文字";
             if(id!="ReaderPage") Find<TextBox>("Words").Clear();
             FitPanel();
@@ -163,9 +215,12 @@ namespace FloatFrame
                 var block=Label(command==Command.Snip?"SnipKey":"RecKey");
                 block.Text=failed[i]?"快捷键冲突":cfg.Key((Command)i);
                 block.ToolTip=failed[i]?"请在设置中更换 "+cfg.Key((Command)i):null;
-                block.Foreground=Color(command==Command.Snip?"#EFEFFF":failed[i]?"#D0425E":"#696F88");
+                if (command==Command.Snip)
+                    block.Foreground=failed[i]?Color("#FFE5E5"):Res("KeycapOnAccentFg");
+                else
+                    block.Foreground=isRecording?Brushes.White:failed[i]?Res("DangerText"):Res("LabelSecondary");
                 if(block.Text.Length>15) block.Text=block.Text.Replace(" + ","+");
-                block.FontSize=block.Text.Length>15?11:13;
+                block.FontSize=block.Text.Length>15?10.5:11.5;
             }
             Btn("Paste").ToolTip="剪贴板贴图    "+cfg.Key(Command.Paste);
             Btn("Toggle").ToolTip="显示或隐藏所有贴图    "+cfg.Key(Command.Toggle);
@@ -181,6 +236,7 @@ namespace FloatFrame
             Btn("Toggle").IsEnabled=pins>0;
             Btn("Toggle").Margin=new Thickness(3,0,pins>=2?26:3,0);
             Label("RecTitle").Text=recording?"停止录制":"录屏";
+            ApplyRecordVisual(recording);
             Btn("RecMenu").IsEnabled=!recording;
             Btn("Record").ToolTip=recording?"停止并保存 MP4":"选择录制范围，可按需打开系统声音和麦克风";
         }
@@ -231,17 +287,19 @@ namespace FloatFrame
             var target=new Button { HorizontalContentAlignment=HorizontalAlignment.Stretch,VerticalContentAlignment=VerticalAlignment.Stretch,
                 ToolTip=row.IsMovie?"播放录屏  ·  "+row.Info:"单击贴到桌面  ·  右键更多操作\n"+row.Info };
             var layer=new Grid();
-            var frame=new Border { Background=new ImageBrush(image){ Stretch=Stretch.UniformToFill },
-                BorderBrush=Color("#1C1A244B"), BorderThickness=new Thickness(1), CornerRadius=new CornerRadius(10) };
+            var frame=new Border { Background=new ImageBrush(image){ Stretch=Stretch.UniformToFill, AlignmentY=AlignmentY.Top },
+                BorderThickness=new Thickness(1), CornerRadius=new CornerRadius(9) };
+            frame.SetResourceReference(Border.BorderBrushProperty,"ThumbFrameBorder");
             layer.Children.Add(frame);
             if(row.IsMovie) {
-                var play=new Border { Background=Color("#BA202335"),CornerRadius=new CornerRadius(13),Height=26,Width=26 };
+                var play=new Border { Background=Color("#C41C1C1E"),CornerRadius=new CornerRadius(13),Height=26,Width=26 };
                 play.Child=new WPath { Fill=Brushes.White,Data=Geometry.Parse("M0,0 L0,10 8,5 Z"),HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(2,0,0,0) };
                 layer.Children.Add(play);
             }
-            var veil=new Border { Background=Color("#83252248"),CornerRadius=new CornerRadius(10),Visibility=Visibility.Hidden,
+            var veil=new Border { CornerRadius=new CornerRadius(9),Visibility=Visibility.Hidden,
                 Child=new TextBlock { Foreground=Brushes.White,Text=row.IsMovie?"播放":"置顶",VerticalAlignment=VerticalAlignment.Center,
-                    HorizontalAlignment=HorizontalAlignment.Center, FontSize=13, FontWeight=FontWeights.SemiBold }};
+                    HorizontalAlignment=HorizontalAlignment.Center, FontSize=12.5, FontWeight=FontWeights.SemiBold }};
+            veil.SetResourceReference(Border.BackgroundProperty,"ThumbVeil");
             layer.Children.Add(veil); target.Content=layer;
             target.MouseEnter+=delegate { veil.Visibility=Visibility.Visible; if(row.IsMovie) layer.Children[1].Visibility=Visibility.Hidden; };
             target.MouseLeave+=delegate { veil.Visibility=Visibility.Hidden; if(row.IsMovie) layer.Children[1].Visibility=Visibility.Visible; };
@@ -249,22 +307,28 @@ namespace FloatFrame
             target.PreviewMouseRightButtonUp+=delegate(object sender,MouseButtonEventArgs e) { e.Handled=true; ItemMenu(target,row); };
             outer.Children.Add(target);
             var info=new Grid();
-            var caption=new TextBlock { FontSize=12, Foreground=Color("#747A92"), VerticalAlignment=VerticalAlignment.Center,
-                Text=row.IsMovie?"录屏  "+row.Duration:row.Time.ToString("HH:mm:ss"),Margin=new Thickness(2,0,row.IsMovie?24:79,0),TextTrimming=TextTrimming.CharacterEllipsis };
+            var caption=new TextBlock { FontSize=11.5, VerticalAlignment=VerticalAlignment.Center,
+                Text=row.IsMovie?"录屏 "+row.Duration:row.Time.ToString("HH:mm:ss"),Margin=new Thickness(2,0,row.IsMovie?24:77,0),TextTrimming=TextTrimming.CharacterEllipsis };
+            caption.SetResourceReference(TextBlock.ForegroundProperty,"LabelSecondary");
             info.Children.Add(caption);
             if(!row.IsMovie) {
                 var title=new StackPanel { Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center };
-                title.Children.Add(new WPath { Data=Geometry.Parse("M7.5,1 L12,5.5 M8,1.5 L4,5 2.5,5 1.5,6.2 6.8,11.5 8,10.5 8,9 11.5,5 M4.2,8.8 L1,12"),
-                    Stroke=Color("#5A50DF"),StrokeThickness=1.35,StrokeLineJoin=PenLineJoin.Round,
-                    StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,Margin=new Thickness(0,1,4,0),VerticalAlignment=VerticalAlignment.Center });
-                title.Children.Add(new TextBlock { Text="置顶",Foreground=Color("#554AD7"),FontSize=12 });
-                var pin=new Button { Content=title,Width=51,Height=23,Margin=new Thickness(0,0,26,0),
+                var pinIcon=new WPath { Data=Geometry.Parse("M7.5,1 L12,5.5 M8,1.5 L4,5 2.5,5 1.5,6.2 6.8,11.5 8,10.5 8,9 11.5,5 M4.2,8.8 L1,12"),
+                    StrokeThickness=1.35,StrokeLineJoin=PenLineJoin.Round,
+                    StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,Margin=new Thickness(0,1,3.5,0),VerticalAlignment=VerticalAlignment.Center };
+                pinIcon.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty,"Accent");
+                var pinText=new TextBlock { Text="置顶",FontSize=11.5,FontWeight=FontWeights.Medium };
+                pinText.SetResourceReference(TextBlock.ForegroundProperty,"Accent");
+                title.Children.Add(pinIcon);
+                title.Children.Add(pinText);
+                var pin=new Button { Content=title,Width=50,Height=22,Margin=new Thickness(0,0,26,0),
                     HorizontalAlignment=HorizontalAlignment.Right,ToolTip="置顶为浮窗",Tag="PinRecent" };
                 System.Windows.Automation.AutomationProperties.SetName(pin,"置顶");
                 pin.Click+=delegate { Item(row,"pin"); };
                 info.Children.Add(pin);
             }
-            var more=new Button { Content="···",Width=27, Height=23,FontWeight=FontWeights.Bold,FontSize=15,HorizontalAlignment=HorizontalAlignment.Right,ToolTip="更多操作" };
+            var more=new Button { Content="···",Width=26, Height=22,FontWeight=FontWeights.Bold,FontSize=14,HorizontalAlignment=HorizontalAlignment.Right,ToolTip="更多操作" };
+            more.SetResourceReference(Control.ForegroundProperty,"LabelSecondary");
             more.Click+=delegate {ItemMenu(more,row);};
             info.Children.Add(more); Grid.SetRow(info,1); outer.Children.Add(info);
             return outer;
@@ -280,14 +344,19 @@ namespace FloatFrame
                 Menu(element,items.ToArray(),i=>Item(row,ids[i]));
             }
         }
-        internal static void Menu(FrameworkElement target,string[] titles,Action<int> pick)
+        internal void Menu(FrameworkElement target,string[] titles,Action<int> pick)
         {
-            var popup=new ContextMenu { PlacementTarget=target,Placement=PlacementMode.Bottom,HasDropShadow=true,
-                FontFamily=new FontFamily("Microsoft YaHei UI"), FontSize=13, Padding=new Thickness(3),Background=Brushes.White,BorderBrush=Color("#DCDDE8") };
+            var popup=new ContextMenu {
+                PlacementTarget=target,
+                Placement=PlacementMode.Bottom,
+                Style=(Style)Window.FindResource("AppleContextMenu")
+            };
+            var itemStyle=(Style)Window.FindResource("AppleMenuItem");
+            var sepStyle=(Style)Window.FindResource("AppleMenuSeparator");
             for (int i=0;i<titles.Length;i++) {
-                if (titles[i]=="-") { popup.Items.Add(new Separator()); continue; }
+                if (titles[i]=="-") { popup.Items.Add(new Separator { Style=sepStyle }); continue; }
                 int index=i;
-                var item=new MenuItem { Header=titles[i],Padding=new Thickness(8,7,13,7),Foreground=Color("#2C3047") };
+                var item=new MenuItem { Header=titles[i], Style=itemStyle };
                 item.Click+=delegate { pick(index); };
                 popup.Items.Add(item);
             }

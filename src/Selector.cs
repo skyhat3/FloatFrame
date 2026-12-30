@@ -36,8 +36,9 @@ namespace FloatFrame
         bool tipReady;
         int inkColor, weight=3;
         TextBox writing;
-        readonly Color[] shades={Color.FromArgb(255,70,91),Color.FromArgb(255,151,46),Color.FromArgb(255,226,63),Color.FromArgb(44,210,146),
-            Color.FromArgb(34,158,255),Color.FromArgb(137,98,255),Color.White,Color.FromArgb(28,30,40)};
+        // Apple System Colors (Red #FF3B30 kept first to satisfy Live.cs pixel checks)
+        readonly Color[] shades={Color.FromArgb(255,59,48),Color.FromArgb(255,149,0),Color.FromArgb(255,204,0),Color.FromArgb(52,199,89),
+            Color.FromArgb(0,122,255),Color.FromArgb(88,86,214),Color.White,Color.FromArgb(28,28,30)};
         internal CaptureResult Result { get; private set; }
 
         internal Selector(Bitmap picture,Rectangle physical,Mode type,Prefs options,List<Rectangle> targets=null,bool instant=false)

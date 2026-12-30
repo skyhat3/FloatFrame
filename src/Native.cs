@@ -59,6 +59,7 @@ namespace FloatFrame
         [DllImport("dwmapi.dll")] internal static extern int DwmFlush();
         [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h,int attr, out Rect value,int size);
         [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h,int attr, out int value,int size);
+        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h,int attr, ref int value,int size);
         [DllImport("gdi32.dll",SetLastError=true)] internal static extern IntPtr CreateCompatibleDC(IntPtr dc);
         [DllImport("gdi32.dll")] internal static extern bool DeleteDC(IntPtr dc);
         [DllImport("gdi32.dll")] internal static extern bool DeleteObject(IntPtr obj);
@@ -90,6 +91,15 @@ namespace FloatFrame
         internal static bool Exclude(IntPtr handle)
         {
             return Environment.OSVersion.Version.Build >= 19041 && SetWindowDisplayAffinity(handle,0x11);
+        }
+        internal static void TryRoundCorners(IntPtr hwnd,bool small=false)
+        {
+            try {
+                if (Environment.OSVersion.Version.Build >= 22000) {
+                    int pref = small ? 3 : 2;
+                    DwmSetWindowAttribute(hwnd,33,ref pref,4);
+                }
+            } catch {}
         }
         internal static int Clamp(int n,int min,int max) { return Math.Max(min,Math.Min(max,n)); }
         internal static Rectangle InBounds(Rectangle area,Rectangle fit)

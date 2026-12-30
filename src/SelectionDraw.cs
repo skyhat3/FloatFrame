@@ -20,7 +20,7 @@ namespace FloatFrame
         internal Rectangle Toolbar { get { return toolbar; } }
         int B(double size) { return (int)Math.Round(size*barZoom); }
         bool OnBar(Point p) { return toolbar.Contains(p) || palette.Contains(p); }
-        Color Accent { get { return mode==Mode.Video ? Color.FromArgb(247,74,94):Color.FromArgb(109,99,255); } }
+        Color Accent { get { return mode==Mode.Video ? Art.Coral : Art.AccentDark; } }
 
         void Reflow() { ArrangeTools(false); }
         void ArrangeTools(bool dockPin)
@@ -161,21 +161,25 @@ namespace FloatFrame
         void DrawFrame(Graphics g,Rectangle r,bool grips)
         {
             var old=g.SmoothingMode; g.SmoothingMode=SmoothingMode.None;
-            Color color=mode==Mode.Video?Art.Coral:Color.FromArgb(115,106,255);
-            using(var shadow=new Pen(Color.FromArgb(215,255,255,255),Math.Max(3,D(3))))
-            using(var pen=new Pen(color,Math.Max(1,D(2)))) {
+            Color color=mode==Mode.Video?Art.Coral:Art.AccentDark;
+            using(var shadow=new Pen(Color.FromArgb(200,255,255,255),Math.Max(2,D(2.5))))
+            using(var pen=new Pen(color,Math.Max(1,D(1.5)))) {
                 g.DrawRectangle(shadow,r); g.DrawRectangle(pen,r);
             }
-            g.SmoothingMode=old;
-            if (!grips) return;
-            int d=Math.Max(6,D(8));
+            g.SmoothingMode=SmoothingMode.AntiAlias;
+            if (!grips) { g.SmoothingMode=old; return; }
+            int d=Math.Max(7,D(9));
             foreach(int x in new[]{r.Left,r.Left+r.Width/2,r.Right})
             foreach(int y in new[]{r.Top,r.Top+r.Height/2,r.Bottom}) {
                 if (x!=r.Left && x!=r.Right && (y!=r.Top && y!=r.Bottom || r.Width<D(40))) continue;
                 if(y!=r.Top && y!=r.Bottom && r.Height<D(40)) continue;
-                var tile=new Rectangle(x-d/2,y-d/2,d,d);
-                Art.Panel(g,tile,D(2),Color.White); Art.Edge(g,tile,D(2),color,Zoom*1.5f);
+                var shadowDot=new RectangleF(x-d/2f,y-d/2f+1f,d,d);
+                using(var sb=new SolidBrush(Color.FromArgb(70,0,0,0))) g.FillEllipse(sb,shadowDot);
+                var dot=new RectangleF(x-d/2f,y-d/2f,d,d);
+                using(var wb=new SolidBrush(Color.White)) g.FillEllipse(wb,dot);
+                using(var rp=new Pen(color,Math.Max(1.2f,Zoom*1.4f))) g.DrawEllipse(rp,dot);
             }
+            g.SmoothingMode=old;
         }
         void DrawSize(Graphics g,Rectangle r,Rectangle pixels)
         {
@@ -191,8 +195,10 @@ namespace FloatFrame
             if (y<mon.Top+D(3)) y=r.Top+D(10);
             var box=Native.InBounds(mon,new Rectangle(Math.Max(r.X,mon.X+D(4)),y,w,h));
             if(box.IntersectsWith(toolbar) || box.IntersectsWith(palette) || box.IntersectsWith(pinBadge)) box.Y=r.Top+D(10);
-            Art.Panel(g,box,D(7),Art.Glass);
-            Art.Text(g,label,box,Color.White,13*Zoom,true);
+            Art.Panel(g,box,D(14),Art.Glass);
+            var rim=(RectangleF)box; rim.Inflate(-0.5f,-0.5f);
+            Art.Edge(g,rim,D(14)-0.5f,Art.HudBorder,1f);
+            Art.Text(g,label,box,Color.White,12.5f*Zoom,true);
         }
         void Cue(Graphics g,string label,Rectangle mon,int y,bool alert=false)
         {
@@ -243,31 +249,37 @@ namespace FloatFrame
         {
             Art.Background(g,toolbar,barZoom);
             if (!palette.IsEmpty) Art.Background(g,palette,barZoom);
-            using(var line=new Pen(Color.FromArgb(50,255,255,255),1))
-                foreach(int dx in dividers) g.DrawLine(line,toolbar.X+dx,toolbar.Top+B(13),toolbar.X+dx,toolbar.Bottom-B(13));
+            using(var line=new Pen(Color.FromArgb(46,255,255,255),1))
+                foreach(int dx in dividers) g.DrawLine(line,toolbar.X+dx,toolbar.Top+B(12),toolbar.X+dx,toolbar.Bottom-B(12));
             foreach(var c in cells) {
                 var r=c.Rect;
                 if (c.Id=="pin" && !pinBadge.IsEmpty) {
                     Art.PinAction(g,r,hover=="pin",true,barZoom,true);
                 } else if (c.Id=="grip") {
-                    Art.Icon(g,"grip",Art.Center(r,B(18)),hover=="grip"?Color.White:Art.Dim);
+                    Art.Icon(g,"grip",Art.Center(r,B(17)),hover=="grip"?Color.White:Art.Dim);
                 } else if (c.Id.StartsWith("color")) {
                     var color=shades[int.Parse(c.Id.Substring(5))];
-                    var disk=Art.Center(r,B(17));
+                    var disk=Art.Center(r,B(16));
                     using(var b=new SolidBrush(color)) g.FillEllipse(b,disk);
+                    // Stronger subtle ring on dark swatches (#1C1C1E) so they read clearly on dark glass
+                    int ringAlpha=color.GetBrightness()<0.25f?122:68;
+                    using(var subtle=new Pen(Color.FromArgb(ringAlpha,255,255,255),1f)) g.DrawEllipse(subtle,disk);
                     if (hover==c.Id || c.Active) {
                         disk.Inflate(B(3),B(3));
-                        using(var p=new Pen(c.Active?Color.White:Art.Dim,1.5f*barZoom)) g.DrawEllipse(p,disk);
+                        using(var p=new Pen(c.Active?Color.White:Art.Dim,1.6f*barZoom)) g.DrawEllipse(p,disk);
                     }
                 } else if(c.Id=="weight") {
-                    Art.Text(g,weight+" px",r,Color.White,13*barZoom,true,true,true);
+                    Art.Text(g,weight+" px",r,Color.White,12.5f*barZoom,true,true,true);
                 } else {
-                    c.Paint(g,c.Id==hover,barZoom,mode==Mode.Video?Color.FromArgb(231,60,81):Art.Violet);
+                    c.Paint(g,c.Id==hover,barZoom,mode==Mode.Video?Art.Coral:Art.AccentLight);
                     if (mode==Mode.Video && (c.Id=="mic" || c.Id=="sound" || c.Id=="clock" || c.Id=="cursor")) {
-                        var dot=new Rectangle(r.Right-B(9),r.Top+B(4),B(6),B(6));
-                        using(var b=new SolidBrush(c.Active?Art.Mint:Color.FromArgb(115,119,145))) g.FillEllipse(b,dot);
-                        if(!c.Active && (c.Id=="mic" || c.Id=="sound")) {
-                            using(var p=new Pen(Art.Coral,2*barZoom)) g.DrawLine(p,r.Left+B(10),r.Top+B(9),r.Right-B(10),r.Bottom-B(9));
+                        if (c.Active) {
+                            var dot=new Rectangle(r.Right-B(9),r.Top+B(5),B(5.5),B(5.5));
+                            Color dotColor=(c.Id=="mic" || c.Id=="sound")?Art.Mint:Art.AccentDark;
+                            using(var b=new SolidBrush(dotColor)) g.FillEllipse(b,dot);
+                        } else if (c.Id=="mic" || c.Id=="sound") {
+                            using(var p=new Pen(Art.Coral,1.9f*barZoom){StartCap=LineCap.Round,EndCap=LineCap.Round})
+                                g.DrawLine(p,r.Left+B(10),r.Top+B(9),r.Right-B(10),r.Bottom-B(9));
                         }
                     }
                 }
@@ -275,12 +287,14 @@ namespace FloatFrame
             if (!tipReady) return;
             var active=cells.FirstOrDefault(c=>c.Id==hover);
             if(active==null || active.Tip.Length==0) return;
-            int w=Art.Measure(active.Tip,12*barZoom)+B(22),h=B(30);
+            int w=Art.Measure(active.Tip,12*barZoom)+B(22),h=B(28);
             int x=active.Rect.Left+active.Rect.Width/2-w/2;
-            int y=active.Rect.Top-h-B(13);
+            int y=active.Rect.Top-h-B(12);
             if(y<barScreen.Top+B(3)) y=active.Rect.Bottom+B(12);
             var tip=Native.InBounds(barScreen,new Rectangle(x,y,w,h));
-            Art.Panel(g,tip,B(7),Color.FromArgb(251,18,20,33));
+            Art.Panel(g,tip,B(8),Color.FromArgb(245,24,24,26));
+            var tipRim=(RectangleF)tip; tipRim.Inflate(-0.5f,-0.5f);
+            Art.Edge(g,tipRim,B(8)-0.5f,Art.HudBorder,1f);
             Art.Text(g,active.Tip,tip,Color.White,12*barZoom);
         }
     }

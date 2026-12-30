@@ -18,18 +18,20 @@ foreach ($size in $sizes) {
     $g.SmoothingMode='AntiAlias'
     $s=$size/32.0
     $g.ScaleTransform($s,$s)
-    $bg=[Drawing.Drawing2D.LinearGradientBrush]::new([Drawing.PointF]::new(4,1),[Drawing.PointF]::new(26,31),[Drawing.Color]::FromArgb(132,115,255),[Drawing.Color]::FromArgb(75,62,221))
+    $bg=[Drawing.Drawing2D.LinearGradientBrush]::new([Drawing.PointF]::new(2,0),[Drawing.PointF]::new(28,32),[Drawing.Color]::FromArgb(45,155,255),[Drawing.Color]::FromArgb(0,96,209))
     $path=Round 0.25 0.25 31.5 8.5
     $g.FillPath($bg,$path)
-    $path.Dispose();$bg.Dispose()
-    $stroke=[Drawing.Pen]::new([Drawing.Color]::White,2.6)
+    $rim=[Drawing.Pen]::new([Drawing.Color]::FromArgb(72,255,255,255),0.8)
+    $g.DrawPath($rim,$path)
+    $rim.Dispose();$path.Dispose();$bg.Dispose()
+    $stroke=[Drawing.Pen]::new([Drawing.Color]::White,2.55)
     $stroke.LineJoin='Round';$stroke.StartCap='Round';$stroke.EndCap='Round'
-    $g.DrawLines($stroke,[Drawing.PointF[]]@([Drawing.PointF]::new(6.6,17.3),[Drawing.PointF]::new(6.6,7.4),[Drawing.PointF]::new(16.7,7.4)))
-    $g.DrawLines($stroke,[Drawing.PointF[]]@([Drawing.PointF]::new(25.4,14.7),[Drawing.PointF]::new(25.4,24.6),[Drawing.PointF]::new(15.3,24.6)))
-    $shape=Round 11 11 10 2.5
+    $g.DrawLines($stroke,[Drawing.PointF[]]@([Drawing.PointF]::new(6.8,17.2),[Drawing.PointF]::new(6.8,7.4),[Drawing.PointF]::new(16.8,7.4)))
+    $g.DrawLines($stroke,[Drawing.PointF[]]@([Drawing.PointF]::new(25.2,14.8),[Drawing.PointF]::new(25.2,24.6),[Drawing.PointF]::new(15.2,24.6)))
+    $shape=Round 11.25 11.25 9.5 2.6
     $g.FillPath([Drawing.Brushes]::White,$shape)
-    $dot=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(255,202,134))
-    $g.FillEllipse($dot,20.5,4.5,5.5,5.5)
+    $dot=[Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(255,209,102))
+    $g.FillEllipse($dot,20.6,5.2,4.8,4.8)
     $shape.Dispose();$dot.Dispose();$stroke.Dispose();$g.Dispose()
     $m=[IO.MemoryStream]::new()
     $b.Save($m,[Drawing.Imaging.ImageFormat]::Png)
