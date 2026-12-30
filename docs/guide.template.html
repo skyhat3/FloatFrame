@@ -50,7 +50,7 @@ td:first-child{width:45%}td{font-size:14px}kbd{font-size:13px}
 </style></head>
 <body><header id="top">
 <span><svg width="33" height="33" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#6154e8"/><path d="M7 17V8h10m8 7v9H15" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="11" y="11" width="10" height="10" fill="white" rx="2.7"/><circle cx="23" cy="7" r="2.6" fill="#ffcc89"/></svg>浮帧 <small>FloatFrame</small></span>
-<small>使用指南 · 1.1</small></header>
+<small>使用指南 · 1.2</small></header>
 <main>
 <section class="hero">
 <div><div class="eyebrow">第一次使用</div>
@@ -116,11 +116,20 @@ td:first-child{width:45%}td{font-size:14px}kbd{font-size:13px}
 <p>录制的是固定屏幕位置，不会跟着窗口移动。录制期间请勿切换显示器；锁屏或显示器配置变化后工具会尝试结束录制。请等待保存完成再关机。</p>
 </section>
 <section>
+<h2>开机自动启动</h2>
+<div class="duo"><div>
+<p>把浮帧解压到固定目录。在右上角打开<strong>设置 → 常规</strong>，打开「开机自动启动」并点「保存设置」。默认关闭，仅当前用户生效。</p>
+<p>下次登录 Windows 时，浮帧会进入系统托盘，不弹主页，也不会自动录制。可直接按快捷键，或点击托盘图标打开主窗口。</p>
+<p>搬动程序后，若提示启动项指向其他位置，请点「改用当前程序」并保存。如果登录时没有运行，请检查 Windows 设置里的「应用 → 启动」。</p>
+<p>要取消，关闭开关并保存即可。若已删除程序，可在 <code>shell:startup</code> 中移除「浮帧 FloatFrame」快捷方式。</p>
+</div><img src="{{startup}}" alt="开机自动启动和保存设置按钮"></div>
+</section>
+<section>
 <h2>保存、退出与移除</h2>
 <p><strong>默认保存位置：</strong>系统「图片」文件夹内的「浮帧」目录。录屏结束后自动保存；截图默认只在本次会话中保留，可用 Ctrl + S 另存，或在设置中开启自动保存。点主面板「打开目录」查看文件。</p>
 <p>最近捕获最多显示 24 条，大图会按内存用量提前淘汰。清空记录不会删除已保存的文件；退出前请保存想保留的图片。剪贴板内容及其历史由 Windows 管理。</p>
 <p>主窗口 × 默认收起到系统托盘。点击托盘图标或再次双击 EXE 可打开主面板。右键托盘图标选择「退出浮帧」，或点主面板问号后选择「退出浮帧」。</p>
-<p>无需安装，不设置开机启动。如需移除，退出后删除 EXE 即可。要清除已保存的设置，可另行删除 <code>%LOCALAPPDATA%\FloatFrame\settings.xml</code>，不会影响 PNG 和 MP4 文件。</p>
+<p>无需安装。如需移除，请先关闭开机自动启动并保存，退出后删除 EXE。要清除已保存的设置，可另行删除 <code>%LOCALAPPDATA%\FloatFrame\settings.xml</code>，不会影响 PNG 和 MP4 文件。</p>
 </section>
 </main>
 <footer><span>Windows x64 · 本机处理</span><a href="#top">返回顶部 ↑</a></footer>

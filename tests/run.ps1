@@ -39,7 +39,7 @@ try {
     Write-Log ('APP SHA256 '+$digest)
     Write-Log ('TEST SHA256 '+(Get-FileHash -LiteralPath $test).Hash)
     Test-Step $test @('core','media','sizes')
-    Test-Step $test @('visual','editors')
+    Test-Step $test @('visual','editors','startup')
     if($Live) { Test-Step $test @('live') }
     if($Release) {
         Test-Step $test @('release')

@@ -16,21 +16,22 @@ using Icon=System.Drawing.Icon;
 [assembly:AssemblyTitle("浮帧")]
 [assembly:AssemblyDescription("浮帧 · 桌面贴图、截图标注与录屏")]
 [assembly:AssemblyProduct("FloatFrame")]
-[assembly:AssemblyVersion("1.1.0.0")]
-[assembly:AssemblyFileVersion("1.1.0.0")]
+[assembly:AssemblyVersion("1.2.0.0")]
+[assembly:AssemblyFileVersion("1.2.0.0")]
 
 namespace FloatFrame
 {
     internal static class Program
     {
         [STAThread]
-        static int Main()
+        static int Main(string[] args)
         {
+            bool atLogin=args.Length==1 && args[0]==StartupLink.Argument;
             bool created;
             using(var single=new Mutex(true,@"Local\FloatFrame.Desktop.01",out created))
             using(var signal=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\FloatFrame.Show.01"))
             {
-                if(!created) { signal.Set(); return 0; }
+                if(!created) { if(!atLogin) signal.Set(); return 0; }
                 try {
                     WF.Application.EnableVisualStyles();
                     WF.Application.SetCompatibleTextRenderingDefault(false);
@@ -44,7 +45,7 @@ namespace FloatFrame
                         WF.Application.ThreadException+=delegate(object sender,ThreadExceptionEventArgs e) { desk.Recover(e.Exception); };
                         app.SessionEnding+=delegate { desk.EndSession(); };
                         var raise=ThreadPool.RegisterWaitForSingleObject(signal,(s,t)=>desk.Post(()=>desk.CommandFor("home")),null,Timeout.Infinite,false);
-                        try { desk.Start(); app.Run(); }
+                        try { desk.Start(atLogin); app.Run(); }
                         finally { raise.Unregister(null); }
                     }
                     return 0;
@@ -97,13 +98,15 @@ namespace FloatFrame
             tray.MouseClick+=delegate(object sender,WF.MouseEventArgs e) { if(e.Button==WF.MouseButtons.Left) Post(()=>CommandFor("home")); };
             monitor.Tick+=delegate { Observe(); };
         }
-        internal void Start()
+        internal void Start(bool atLogin=false)
         {
             SetKeys(cfg);
             tray.Visible=true;
             FillTray();
-            home.Show();
-            if(failed.Any(x=>x)) ConflictMessage();
+            if(!atLogin) {
+                home.Show();
+                if(failed.Any(x=>x)) ConflictMessage();
+            }
             SystemEvents.SessionSwitch+=SessionChange;
             SystemEvents.DisplaySettingsChanged+=DisplayChange;
             SystemEvents.PowerModeChanged+=PowerChange;
@@ -171,10 +174,10 @@ namespace FloatFrame
             if(failed.Where((f,i)=>f && (!prior[i] || draft.HotKeys[i]!=cfg.HotKeys[i])).Any()) {
                 string names=string.Join("、",Prefs.Names.Where((n,i)=>failed[i]));
                 SetKeys(cfg);
-                Notice("快捷键被占用，请重新设置",names,true); return false;
+                home.Tab(2); Notice("快捷键被占用，请重新设置",names,true); return false;
             }
-            try { draft.Save(prefsFile); }
-            catch(Exception ex) { SetKeys(cfg); Notice("无法保存设置",ex.Message,true); return false; }
+            try { home.CommitSettings(()=>draft.Save(prefsFile)); }
+            catch(Exception ex) { SetKeys(cfg); home.Tab(0); Notice("无法保存设置",ex.Message,true); return false; }
             cfg=draft.Copy(); home.Refresh(cfg,failed); RefreshState();
             Notice("设置已保存");
             return true;

@@ -13,6 +13,25 @@ namespace FloatFrame
     internal sealed partial class Dashboard
     {
         Prefs draft;
+        internal StartupLink Startup=new StartupLink();
+        bool relocate;
+        void StartupHint()
+        {
+            bool on=Tick("AutoStart");
+            bool moved=on && Startup.Moved && !relocate;
+            Visible("Relocate",moved);
+            var label=Label("StartupHint");
+            label.Text=Startup.Error ?? (moved?"启动项指向其他位置。":
+                !on && Startup.Enabled?"保存后移除浮帧的启动项。":
+                on && Startup.Moved?"保存后将改用当前程序。":
+                "登录 Windows 后仅显示托盘图标，不弹出主窗口。");
+            label.ToolTip=moved?Startup.Target:label.Text;
+            label.Foreground=Color(Startup.Error!=null?"#BC374D":moved?"#9B6207":"#74788E");
+        }
+        internal void CommitSettings(Action save)
+        {
+            Startup.Commit(Tick("AutoStart"),relocate,save);
+        }
         int keyIndex=-1;
         readonly Button[] keyButtons=new Button[Prefs.Names.Length];
         const string KeyInstructions="点击右侧按键，再按新组合。~ 指数字 1 左侧的键，不用按 Shift。Backspace 清除，Esc 取消。";
@@ -26,7 +45,11 @@ namespace FloatFrame
                     }
                 }
             });
-            Bind("Reset",()=>{ CancelListen(); draft=new Prefs(); Fill(); });
+            Bind("Reset",()=>{ CancelListen(); draft=new Prefs(); Fill(true); });
+            var start=Find<CheckBox>("AutoStart");
+            start.Checked+=delegate { StartupHint(); };
+            start.Unchecked+=delegate { StartupHint(); };
+            Bind("Relocate",()=>{ relocate=true; StartupHint(); });
             Bind("Discard",()=>Page("Home"));
             Bind("FrameRate",()=>Menu(Btn("FrameRate"),new[]{"15 fps · 节省空间","24 fps · 日常使用","30 fps · 流畅"},i=>{
                 draft.Fps=new[]{15,24,30}[i]; Labels();
@@ -43,7 +66,7 @@ namespace FloatFrame
                 if (draft.HotKeys.Where(k=>k!=Keys.None).GroupBy(k=>k).Any(g=>g.Count()>1)) {
                     Tab(2); KeyTip("快捷键不能重复，请为不同功能使用不同的组合。",true); return;
                 }
-                if (Save(draft)) Page("Home"); else Tab(2);
+                if (Save(draft)) Page("Home");
             });
             foreach (int i in new[]{1,0,2,5,3,4}) {
                 int index=i;
@@ -70,8 +93,13 @@ namespace FloatFrame
             Btn("FrameRate").Content=draft.Fps+" fps     ▾";
             Btn("Quality").Content=(draft.MaxEdge*9/16)+"p     ▾";
         }
-        void Fill()
+        void Fill(bool reset=false)
         {
+            relocate=false;
+            var start=Find<CheckBox>("AutoStart");
+            start.IsEnabled=Startup.Error==null;
+            start.IsChecked=!reset && Startup.Enabled;
+            StartupHint();
             Label("FolderPath").Text=draft.Folder; Label("FolderPath").ToolTip=draft.Folder;
             Find<CheckBox>("AutoSave").IsChecked=draft.AutoSave;
             Find<CheckBox>("PinCopy").IsChecked=draft.PinCopy;
@@ -86,10 +114,10 @@ namespace FloatFrame
         }
         internal void Configure(int tab)
         {
-            draft=current.Copy();
+            draft=current.Copy(); Startup.Refresh();
             Page("Preferences"); Fill(); Tab(tab);
         }
-        void Tab(int tab)
+        internal void Tab(int tab)
         {
             CancelListen();
             string[] tabs={"GeneralTab","MovieTab","KeysTab"};
@@ -150,12 +178,13 @@ namespace FloatFrame
         }
         void BuildHelp()
         {
-            string[] titles={"截图置顶","浮窗操作","标注与取色","屏幕录制","文件与隐私"};
+            string[] titles={"截图置顶","浮窗操作","标注与取色","屏幕录制","开机自动启动","文件与隐私"};
             string[] tips={
                 "框选后，点图片旁的「置顶」或按 P，就能悬浮在桌面。先复制也没关系：预览和最近捕获中都能置顶。",
                 "拖动移动，滚轮缩放，Ctrl + 滚轮调透明度。双击收成小图。右键可拼接多张图或开启鼠标穿透，在主面板恢复交互。",
                 "F 全屏，框选前按 C 取色。选好后按 Enter 复制，O 识字，Ctrl + S 保存。Tab 隐藏工具栏，Esc 取消。",
                 "框选后选择音源，点击开始。用悬浮条暂停或停止，再次按录屏快捷键也可结束。录制时请勿切换显示器。",
+                "在设置 → 常规中开启并保存。登录 Windows 后只在托盘运行。若未启动，请检查系统的启动应用设置。移动程序后可在此更新位置，卸载前请先关闭此选项。",
                 "录屏自动保存，截图默认只留在本次会话。退出前请保存需要的图片。剪贴板内容由系统管理。"
             };
             var stack=Find<StackPanel>("GuideBody");

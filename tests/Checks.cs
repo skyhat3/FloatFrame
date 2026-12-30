@@ -23,6 +23,7 @@ namespace FloatFrame
                 Console.WriteLine("Starting "+DateTime.Now.ToString("s")+" | OS "+Environment.OSVersion+" | "+Environment.Version);
                 if (args.Length==0 || Array.IndexOf(args,"media")>=0) MediaCheck();
                 if (Array.IndexOf(args,"visual")>=0) Visual();
+                if (Array.IndexOf(args,"startup")>=0) StartupTests();
                 if (Array.IndexOf(args,"core")>=0) Core();
                 if (Array.IndexOf(args,"sizes")>=0) Sizes();
                 if (Array.IndexOf(args,"editors")>=0) EditorVisuals();

@@ -193,8 +193,11 @@ namespace FloatFrame
         }
         internal async Task LiveSuite()
         {
-            Start();
+            Start(true);
             await Task.Delay(320);
+            Assert(!home.Window.IsVisible && tray.Visible && registered[1] && selector==null && recorder==null,"Tray login registers hotkeys without a dashboard or automatic capture");
+            CommandFor("home");
+            await Task.Delay(160);
             Assert(home.Window.IsVisible && home.Window.IsLoaded && tray.Visible,"Real WPF dashboard and tray started");
             Console.WriteLine("DPI "+Native.ScaleAt(Native.Mouse)+" desktop "+Native.Desktop);
             Assert(!failed[0] && registered[0] && !failed[1] && registered[1],"Global hotkeys registered, including Ctrl + ~");

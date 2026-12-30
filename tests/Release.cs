@@ -68,6 +68,7 @@ namespace FloatFrame
                     foreach(string id in new[]{"SnipKey","RecKey"}) Console.WriteLine(id+" : "+Element(root,id).Current.Name);
                     Assert(Element(root,"SnipKey").Current.Name=="Ctrl + ~","Production screenshot shortcut is Ctrl + ~");
                     Activate(root,"Settings");
+                    Assert(Element(root,"AutoStart").Current.Name=="开机自动启动","Startup toggle is available in General settings");
                     Assert(Element(root,"PreviewToggle").Current.IsEnabled && root.Current.BoundingRectangle.Height>compact.Height,"Settings expands and exposes screenshot preview preference");
                     Activate(root,"MovieTab");
                     Assert(Element(root,"RecMic").Current.IsEnabled,"Recording options visible");
@@ -88,6 +89,7 @@ namespace FloatFrame
                     if(!p.HasExited) { Console.WriteLine("Closing stalled isolated test instance."); p.Kill(); p.WaitForExit(); }
                 }
             }
+            StartupSmoke(portable,directory);
         }
     }
 }

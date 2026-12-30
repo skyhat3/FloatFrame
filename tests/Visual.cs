@@ -23,8 +23,9 @@ namespace FloatFrame
         }
         static void Visual()
         {
-            var prefs=new Prefs();
+            var prefs=new Prefs { Folder=@"D:\Pictures\浮帧" };
             var ui=new Dashboard(prefs,null);
+            ui.Startup=new StartupLink(Path.Combine(Environment.CurrentDirectory,"sample-startup"),typeof(Checks).Assembly.Location);
             ui.Run=s=>Console.WriteLine("Operation "+s);
             ui.Listening=b=>{};
             ui.Save=p=>true;
@@ -35,6 +36,15 @@ namespace FloatFrame
             Assert(dispatch=="snip" && ui.Label("SnipKey").Text=="Ctrl + ~","Main action starts unified screenshot mode");
             Render(ui,"home.png");
             ui.Configure(0); Render(ui,"general.png");
+            var toggle=ui.Find<CheckBox>("AutoStart");
+            Assert(toggle.IsEnabled && toggle.IsChecked==false && toggle.ActualHeight>=25,"Startup is off by default and reachable");
+            toggle.IsChecked=true;
+            Render(ui,"startup.png");
+            var tip=ui.Label("StartupHint");
+            Assert(tip.TranslatePoint(new Point(0,tip.ActualHeight),ui.Btn("SavePrefs")).Y < -8,"Startup explanation clears footer");
+            ui.Btn("Discard").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            ui.Configure(0);
+            Assert(toggle.IsChecked==false && !File.Exists(ui.Startup.FileName),"Discard never creates a link");
             ui.Configure(1); Render(ui,"recording.png");
             ui.Configure(2); Render(ui,"shortcuts.png");
             ui.Btn("Help").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Render(ui,"guide.png");

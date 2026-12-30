@@ -5,7 +5,7 @@ $binary=[string][char]0x6d6e+[char]0x5e27+'.exe'
 $guideName=[string][char]0x4f7f+[char]0x7528+[char]0x8bf4+[char]0x660e+'.html'
 $utf8=[Text.UTF8Encoding]::new($false)
 $guide=[IO.File]::ReadAllText((Join-Path $root 'docs\guide.template.html'),$utf8)
-$images=@('home','side-live','preview-live','pin-on-desktop','markup-live','hud-live','hud-paused')
+$images=@('home','side-live','preview-live','pin-on-desktop','markup-live','hud-live','hud-paused','startup')
 foreach($id in $images) {
     $image=[IO.File]::ReadAllBytes((Join-Path $root "docs\images\$id.png"))
     $guide=$guide.Replace(('{{'+$id+'}}'),('data:image/png;base64,'+[Convert]::ToBase64String($image)))
@@ -38,8 +38,8 @@ function Make-Zip([string]$name,[string[]]$files) {
         Write-Host ('PASS: '+$name+' '+$files.Count+' files verified by SHA256')
     } finally { $verify.Dispose();$sha.Dispose() }
 }
-$portable='FloatFrame-1.1-win-x64.zip'
-$source='FloatFrame-1.1-source.zip'
+$portable='FloatFrame-1.2-win-x64.zip'
+$source='FloatFrame-1.2-source.zip'
 $srcFiles=@('build.ps1','package.ps1','README.md','docs\guide.template.html','assets\FloatFrame.ico','assets\MakeIcon.ps1')
 foreach ($id in $images) { $srcFiles+=('docs\images\'+$id+'.png') }
 $srcFiles+=@('.gitattributes','.gitignore')
